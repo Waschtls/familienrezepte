@@ -433,13 +433,13 @@ function tstrip(){try{const d=new Date(),k=iso(d),p=(typeof plan==="object"&&pla
 return `<div class="tstrip">${[["mittag","Mittag"],["abend","Abend"],["brotzeit","Brotzeit"]].map(([s,l])=>{const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);const nm=slotName(e);
 return `<a class="tp${nm?" on":""}" href="${r?"#r-"+esc(r.id):"#woche"}"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("")}</div>`}catch(e){return ""}}
 function home(){const imp=R.some(r=>r.imported);const FF=imp?[...F,["importiert","Importiert"]]:F;
-app.innerHTML=`<header class="mhead wrap"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>${hello()} · ${R.length} Rezepte</small></span></div>${sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}</header>
+app.innerHTML=`<header class="mhead wrap"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>${hello()} · ${R.length} Rezepte</small></span></div>${IMPORT_ON&&sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}</header>
 ${cover()}<div class="wrap">${tstrip()}
 <input id="q" class="fi search" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen">
 <div class="chips">${FF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join("")}</div><div id="grid"></div></div>`;grid()}
 function grid(){const el=document.getElementById("grid");if(!el)return;const q=norm(st.q||"");
 const list=R.filter(r=>(st.filter==="alle"||(st.filter==="eigene"?r.id.startsWith("ws-"):st.filter==="importiert"?r.imported:r.tags.includes(st.filter)))&&(!q||norm(r.t+" "+r.g.flatMap(g=>g[1].map(i=>i[2])).join(" ")).includes(q)));
-if(!list.length){el.innerHTML=R.length?'<div class="empty">Kein Rezept gefunden.</div>':'<div class="empty"><h2 style="font-size:24px">Noch keine Rezepte</h2><p class="meta" style="margin:8px 0 0">Tippe oben auf „+ Rezept“, um eines per Link oder Foto zu holen.</p></div>';return}
+if(!list.length){el.innerHTML=R.length?'<div class="empty">Kein Rezept gefunden.</div>':'<div class="empty"><h2 style="font-size:24px">Noch keine Rezepte</h2><p class="meta" style="margin:8px 0 0">Sobald Rezepte im Grundstock oder in eurem Haushalt liegen, erscheinen sie hier.</p></div>';return}
 if(q){el.innerHTML=`<div class="mgrid">${list.map(card).join("")}</div>`;return}
 const neu=list.filter(r=>r.imported).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,10);
 const row=(h,l)=>l.length?`<section class="rsec"><div class="rowh"><h2 class="cath">${esc(h)}<small>${l.length}</small></h2></div><div class="rail">${l.map(card).join("")}</div></section>`:"";
@@ -617,6 +617,7 @@ let row=null;try{const {data,error}=await sb.from("members").select("household_i
 if(!row){showHousehold();return}
 HH={id:row.household_id,name:row.households&&row.households.name||"Familie",code:row.households&&row.households.join_code||"",email:session.user.email||""};SS("rz-hh",HH);startCloud(HH)}
 
+const IMPORT_ON=false; // KI-Import vorerst aus. Zum Einschalten auf true setzen (Secret ANTHROPIC_API_KEY nötig).
 const IOV=document.createElement("div");IOV.className="iov";IOV.hidden=true;IOV.setAttribute("role","dialog");IOV.setAttribute("aria-modal","true");IOV.setAttribute("aria-label","Rezept importieren");document.body.appendChild(IOV);
 let impMode="link",impBusy=false;
 function impRender(msg,err){IOV.innerHTML=`<div class="ibox"><div class="igrip"></div><div class="ihead"><h2>Rezept holen</h2><button class="rb small" id="impX" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
