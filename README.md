@@ -1,4 +1,4 @@
-# Familienrezepte – eigene App für die Familie
+# Waschtl’s Schmankerl – glutenfreie Familien-App
 
 Rezepte, gemeinsame Einkaufsliste (Aldi / Edeka / dm) und Wochenplan.
 Läuft als Web-App auf dem iPhone-Homescreen, alle Familienmitglieder schreiben gemeinsam, live synchronisiert.
@@ -102,3 +102,10 @@ Neue Version der App = geänderte Dateien in GitHub hochladen (gleiche Namen üb
 | `supabase/schema.sql` | Tabellen, Sicherheitsregeln, Funktionen |
 
 Datenmodell: eine Tabelle `docs (household_id, col, id, data jsonb)`; `col` ist `rezepte`, `einkauf`, `plan` oder `meta`. Für eine spätere App-Store-Version (z. B. mit Capacitor) kann dieselbe Datenbank weiterverwendet werden.
+
+
+## Rezepte per Link oder Foto importieren (KI)
+
+Der Knopf „+ Rezept“ schickt Link oder Foto an die Edge Function `import-recipe` (Quelltext in `supabase/functions/import-recipe`). Sie liest das Rezept mit Claude aus, übersetzt es, macht es glutenfrei und speichert es nur im eigenen Haushalt. Fotos vom fertigen Gericht landen im Storage-Bucket `rezeptbilder`.
+
+Einmalig nötig: In Supabase unter **Edge Functions → Secrets** das Secret `ANTHROPIC_API_KEY` anlegen (Key von console.anthropic.com). Kosten: wenige Cent pro Rezept.

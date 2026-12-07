@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Familienrezepte</title>
+<title>Waschtl’s Schmankerl</title>
 <meta name="description" content="Glutenfreie Familienrezepte, Wochenplan und Einkaufsliste">
 <meta name="theme-color" content="#1f6b47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Rezepte">
+<meta name="apple-mobile-web-app-title" content="Schmankerl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192-w.png" type="image/png">
@@ -294,6 +294,82 @@ ol.steps li.done::before{background:var(--green);color:var(--on-pri)}
 .tab a[aria-current=page]{background:color-mix(in srgb,var(--green) 13%,transparent);color:var(--green)}
 .tab a[aria-current=page] svg{stroke-width:2.2}
 
+/* MAG v1 */
+body.noscroll{overflow:hidden}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:12px}
+.mhead .brand{margin:0}
+.addr{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px 10px 12px;min-height:44px;background:var(--brand-deep);color:#fff;font:800 15px var(--fb);box-shadow:0 8px 20px -8px rgba(26,58,42,.7);cursor:pointer}
+.addr b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--saffron);color:#1a3a2a;font-size:18px;line-height:1}
+/* cover */
+.cover{position:relative;display:block;margin:4px max(5vw,16px) 0;height:clamp(320px,56vh,480px);border-radius:30px;overflow:hidden;background:var(--tint);color:#fff;text-decoration:none;box-shadow:var(--sh-2);isolation:isolate}
+.cpic,.mpic,.dpic{position:absolute;inset:0;z-index:-2}
+.cpic img,.mpic img,.dpic img{width:100%;height:100%;object-fit:cover;display:block}
+.cpic svg{position:absolute;left:-6%;width:112%;top:4%;height:66%}
+.cgrad{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,24,17,0) 38%,rgba(10,24,17,.35) 58%,rgba(10,24,17,.9) 100%)}
+.hasimg .cgrad{background:linear-gradient(180deg,rgba(10,24,17,.1) 0%,rgba(10,24,17,0) 30%,rgba(10,24,17,.88) 100%)}
+.ctext{position:absolute;left:0;right:0;bottom:0;padding:22px 22px 24px}
+.kick{display:inline-block;font:800 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#f3d27e}
+.ctext h2{color:#fff;font-size:clamp(38px,10vw,62px);line-height:.98;letter-spacing:-.035em;margin:6px 0 10px;font-variation-settings:"SOFT" 100,"WONK" 1;text-wrap:balance}
+.ctext p{margin:0;font-weight:700;font-size:15px;color:rgba(255,255,255,.85)}
+@media(prefers-reduced-motion:no-preference){.cover .cpic>*{transition:transform 1.2s ease}.cover:hover .cpic>*{transform:scale(1.04)}}
+/* today strip */
+.tstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.tp{display:flex;flex-direction:column;gap:3px;min-height:66px;padding:10px 12px;border-radius:18px;background:var(--surface);box-shadow:var(--sh-1);text-decoration:none;color:var(--ink)}
+.tp small{font:800 11px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tp span{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tp:not(.on) span{color:var(--green)}
+/* rails + magazine cards */
+.rsec{margin-top:26px}
+.rowh .cath{margin:0 0 12px;font-size:30px}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(5vw,16px));padding:2px max(5vw,16px) 14px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.card.mcard{position:relative;display:block;flex:0 0 clamp(210px,64vw,270px);height:clamp(270px,84vw,340px);scroll-snap-align:start;border-radius:26px;overflow:hidden;background:var(--tint);color:#fff;box-shadow:var(--sh-1);isolation:isolate}
+.mpic svg{position:absolute;left:-14%;width:128%;top:9%;height:52%}
+.mpic::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 20% 0%,rgba(255,255,255,.35),transparent 60%)}
+.mov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 16px;background:linear-gradient(180deg,rgba(10,24,17,0),rgba(10,24,17,.78) 55%,rgba(10,24,17,.92))}
+.mov h3{color:#fff;font:600 23px/1.06 var(--fd);letter-spacing:-.02em;margin:0 0 6px;font-variation-settings:"SOFT" 100;text-wrap:balance}
+.msub{font-size:13px;font-weight:700;color:rgba(255,255,255,.78)}
+.mtime{position:absolute;top:12px;left:12px;z-index:1;font:800 12px var(--fb);color:#1a3a2a;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:5px 10px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;margin-top:14px}
+.mgrid .card.mcard{flex:none;height:280px}
+@media(prefers-reduced-motion:no-preference){.card.mcard{transition:transform .25s,box-shadow .25s}.card.mcard:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}.card.mcard:active{transform:scale(.98)}}
+@media(min-width:900px){.card.mcard{flex-basis:260px}.cover{height:440px}}
+/* detail */
+.dhero{position:relative;height:clamp(380px,62vh,560px);background:var(--tint);overflow:hidden;color:#fff;isolation:isolate}
+.dpic svg{position:absolute;left:-8%;width:116%;top:calc(env(safe-area-inset-top,0px) + 58px);height:52%}
+.dgrad{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,24,17,.12) 0%,rgba(10,24,17,0) 22%,rgba(10,24,17,0) 42%,rgba(10,24,17,.88) 100%)}
+.dbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) max(5vw,16px) 0}
+.rb{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(0,0,0,.15);color:#1a3a2a;cursor:pointer}
+.rb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rb.small{width:38px;height:38px;background:var(--panel);box-shadow:none;color:var(--ink)}
+.btn.glass{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#1a3a2a;box-shadow:none;border-radius:999px}
+.dtitle{position:absolute;left:0;right:0;bottom:0;padding-bottom:48px}
+.dtitle h1{color:#fff;font-size:clamp(40px,10.5vw,66px);line-height:.98;letter-spacing:-.035em;margin:8px 0 14px;font-variation-settings:"SOFT" 100,"WONK" 1;text-wrap:balance}
+.dmeta{display:flex;flex-wrap:wrap;gap:6px}
+.dmeta span{font:800 12px var(--fb);color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:6px 11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.dbody{position:relative;margin-top:-28px;background:var(--bg);border-radius:30px 30px 0 0;padding-top:26px}
+.dlead{font-size:18px;line-height:1.5;margin:0 0 18px;color:var(--ink)}
+.btn.danger{margin-top:18px;color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 35%,transparent)}
+/* import sheet */
+.iov{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,14,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ibox{width:100%;max-width:560px;background:var(--surface);border-radius:30px 30px 0 0;padding:10px max(5vw,20px) calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:iup .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes iup{from{transform:translateY(40px);opacity:0}}
+.igrip{width:42px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 12px}
+.ihead{display:flex;justify-content:space-between;align-items:center}
+.ihead h2{font-size:30px;margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--panel);margin:16px 0}
+.seg button{border:0;border-radius:11px;padding:10px;font:800 15px var(--fb);background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.irow{display:flex;gap:8px;margin-top:10px}.irow .btn{flex:1;justify-content:center}
+.ifoto{display:grid;gap:10px}
+.btn.big{min-height:56px;justify-content:center;font-size:16px;gap:10px}
+.btn.big svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ibusy{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 0 10px;text-align:center}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--panel);border-top-color:var(--green);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ierr{color:var(--red);background:var(--redbg);border-radius:12px;padding:10px 12px;font-weight:600}
+.iok{color:var(--green)}
+
 </style>
 </head>
 <body>
@@ -333,29 +409,54 @@ const app=document.getElementById("app");
 const fr={0.25:"¼",0.5:"½",0.75:"¾"};
 function fmt(x,u){if(u==="g"||u==="ml"){const r=x>=100?Math.round(x/5)*5:Math.round(x);return r+" "+u}const q=Math.max(.25,Math.round(x*4)/4);const w=Math.floor(q),f=q-w;return (w||"")+(f?fr[f]:"")+(u?" "+u:"")}
 const por=r=>st.por[r.id]||r.base;
-function item(r,it,key,f,ix){const [a,u,n,g]=it;const on=st[key][r.id+"|"+n]?"checked":"";return `<li class="row"><label><input type="checkbox" data-k="${key}" data-id="${r.id}|${n}" ${on}>${icon(n)}<span class="amt">${a==null?"":fmt(a*f,u)}</span><span>${n}${g?'<span class="gf">Ähre prüfen</span>':""}</span></label>${SKIP.test(n)?"":`<button class="plus" data-add="${ix}" aria-label="${n} auf die Einkaufsliste">+</button>`}</li>`}
+function item(r,it,key,f,ix){const [a,u,n,g]=it;const on=st[key][r.id+"|"+n]?"checked":"";return `<li class="row"><label><input type="checkbox" data-k="${key}" data-id="${esc(r.id+"|"+n)}" ${on}>${icon(n)}<span class="amt">${a==null?"":esc(fmt(a*f,u))}</span><span>${esc(n)}${g?'<span class="gf">Ähre prüfen</span>':""}</span></label>${SKIP.test(n)?"":`<button class="plus" data-add="${ix}" aria-label="${esc(n)} auf die Einkaufsliste">+</button>`}</li>`}
 function hello(){const h=new Date().getHours();return h<11?"Guten Morgen":h<17?"Hallo":"Guten Abend"}
 function todayCard(){try{const d=new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
 const lab=["mittag","abend","brotzeit"].map(s=>{const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);const nm=slotName(e);const l=s==="mittag"?"Mittag":s==="abend"?"Abend":"Brotzeit";
 return r?`<a class="tslot on" href="#r-${r.id}"><small>${l}</small><span>${esc(nm)}</span></a>`:`<a class="tslot${nm?" on":" off"}" href="#woche"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("");
 return `<section class="todayb" aria-label="Heute"><div class="tdh"><b>Heute</b><span>${DN[(d.getDay()+6)%7]} ${d.getDate()}.${d.getMonth()+1}.</span><a href="#woche">Woche ›</a></div><div class="tds">${lab}</div></section>`}catch(e){return ""}}
-function card(r){return `<a class="card" href="#r-${r.id}" style="--tint:${r.tint}"><div class="pic">${ART[r.art]||ART.pot}</div><div class="b"><h2>${r.t}</h2><div class="meta">${r.min} Min · ${r.base} ${r.unit}</div><div class="badges">${r.freeze?'<span class="bd ok">Einfrierbar</span>':""}${r.box==="ja"||r.box==="kalt ja"?'<span class="bd ok">Brotzeitbox</span>':""}${r.min<=30?'<span class="bd">Schnell</span>':""}</div></div></a>`}
-function home(){app.innerHTML=`<div class="wrap top"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>Familienrezepte · ${R.length} Rezepte</small></span><span class="gfb">100 % GLUTENFREI</span></div><p class="hello">${hello()}</p><h1>Was kochen wir?</h1>${todayCard()}
+const safeUrl=u=>typeof u==="string"&&/^https?:\/\/[^\s"'<>]+$/.test(u)?u:null;
+function cleanR(r){const c=x=>typeof x==="string"?x.replace(/[<>]/g,""):x;const arr=a=>Array.isArray(a)?a.map(c):[];
+const o=Object.assign({},r,{t:c(r.t),lead:c(r.lead||""),unit:c(r.unit||""),cat:c(r.cat||"Hauptgericht"),srcn:c(r.srcn||""),s:arr(r.s),c:arr(r.c),p:arr(r.p),tags:Array.isArray(r.tags)?r.tags:[],
+g:Array.isArray(r.g)?r.g.map(g=>[c(g[0]),Array.isArray(g[1])?g[1].map(it=>it.map(c)):[]]):[]});
+o.tint=/^#[0-9a-fA-F]{6}$/.test(r.tint||"")?r.tint:"#f0b98f";o.art=ART[r.art]?r.art:"pot";o.src=safeUrl(r.src);o.img=safeUrl(r.img)&&/^https:/.test(r.img)?r.img:null;return o}
+function pic(r){return r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:(ART[r.art]||ART.pot).replace("xMidYMid slice","xMidYMid meet")}
+function card(r){const b=[r.freeze?"Einfrierbar":"",r.box==="ja"||r.box==="kalt ja"?"Brotzeit":"",r.imported?"Importiert":""].filter(Boolean);
+return `<a class="card mcard${r.img?" hasimg":""}" href="#r-${esc(r.id)}" style="--tint:${r.tint}"><div class="mpic">${pic(r)}</div><span class="mtime">${r.min} Min</span><div class="mov"><h3>${esc(r.t)}</h3><span class="msub">${esc(r.base+" "+r.unit)}${b.length?" · "+esc(b.join(" · ")):""}</span></div></a>`}
+function featured(){const d=new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
+for(const [s,l] of [["abend","Heute Abend"],["mittag","Heute Mittag"],["brotzeit","Brotzeit heute"]]){const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);if(r)return [r,l]}
+const pool=R.filter(r=>r.cat==="Hauptgericht");const list=pool.length?pool:R;if(!list.length)return [null,""];
+const n=Math.floor(d.getTime()/864e5);return [list[n%list.length],"Idee für heute"]}
+function cover(){const [r,l]=featured();if(!r)return "";
+return `<a class="cover${r.img?" hasimg":""}" href="#r-${esc(r.id)}" style="--tint:${r.tint}"><div class="cpic">${pic(r)}</div><div class="cgrad"></div><div class="ctext"><span class="kick">${l}</span><h2>${esc(r.t)}</h2><p>${r.min} Min · ${esc(r.base+" "+r.unit)}${r.freeze?" · einfrierbar":""}</p></div></a>`}
+function tstrip(){try{const d=new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
+return `<div class="tstrip">${[["mittag","Mittag"],["abend","Abend"],["brotzeit","Brotzeit"]].map(([s,l])=>{const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);const nm=slotName(e);
+return `<a class="tp${nm?" on":""}" href="${r?"#r-"+esc(r.id):"#woche"}"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("")}</div>`}catch(e){return ""}}
+function home(){const imp=R.some(r=>r.imported);const FF=imp?[...F,["importiert","Importiert"]]:F;
+app.innerHTML=`<header class="mhead wrap"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>${hello()} · ${R.length} Rezepte</small></span></div>${sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}</header>
+${cover()}<div class="wrap">${tstrip()}
 <input id="q" class="fi search" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen">
-<div class="chips">${F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join("")}</div><div id="grid"></div></div>`;grid()}
+<div class="chips">${FF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join("")}</div><div id="grid"></div></div>`;grid()}
 function grid(){const el=document.getElementById("grid");if(!el)return;const q=norm(st.q||"");
-const list=R.filter(r=>(st.filter==="alle"||(st.filter==="eigene"?r.id.startsWith("ws-"):r.tags.includes(st.filter)))&&(!q||norm(r.t+" "+r.g.flatMap(g=>g[1].map(i=>i[2])).join(" ")).includes(q)));
-if(!list.length){el.innerHTML=R.length?'<div class="empty">Kein Rezept gefunden.</div>':'<div class="empty"><h2 style="font-size:24px">Noch keine Rezepte</h2><p class="meta" style="margin:8px 0 0">Unter „Woche“ ganz unten kannst du die Datei mit euren Rezepten importieren.</p></div>';return}
-el.innerHTML=(!q?CATS.map(c=>{const l=list.filter(r=>r.cat===c);return l.length?`<h2 class="cath">${c}<small>${l.length}</small></h2><div class="grid">${l.map(card).join("")}</div>`:""}).join(""):`<div class="grid">${list.map(card).join("")}</div>`)}
+const list=R.filter(r=>(st.filter==="alle"||(st.filter==="eigene"?r.id.startsWith("ws-"):st.filter==="importiert"?r.imported:r.tags.includes(st.filter)))&&(!q||norm(r.t+" "+r.g.flatMap(g=>g[1].map(i=>i[2])).join(" ")).includes(q)));
+if(!list.length){el.innerHTML=R.length?'<div class="empty">Kein Rezept gefunden.</div>':'<div class="empty"><h2 style="font-size:24px">Noch keine Rezepte</h2><p class="meta" style="margin:8px 0 0">Tippe oben auf „+ Rezept“, um eines per Link oder Foto zu holen.</p></div>';return}
+if(q){el.innerHTML=`<div class="mgrid">${list.map(card).join("")}</div>`;return}
+const neu=list.filter(r=>r.imported).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,10);
+const row=(h,l)=>l.length?`<section class="rsec"><div class="rowh"><h2 class="cath">${esc(h)}<small>${l.length}</small></h2></div><div class="rail">${l.map(card).join("")}</div></section>`:"";
+const cats=[...CATS,...new Set(list.map(r=>r.cat).filter(c=>!CATS.includes(c)))];
+el.innerHTML=(st.filter==="importiert"?"":row("Neu von euch",neu))+cats.map(c=>row(c,list.filter(r=>r.cat===c))).join("")}
 function detail(r){const f=por(r)/r.base;
-app.innerHTML=`<div class="hero" style="--tint:${r.tint}"><div class="wrap"><div class="bar"><a class="btn" href="#">← Rezepte</a><button class="btn" id="wake" hidden>Bildschirm anlassen</button></div><div class="art">${ART[r.art]}</div></div></div>
-<div class="wrap"><div class="head"><h1>${r.t}</h1><div class="meta" style="margin-top:8px">${r.min} Minuten · Einfrieren: ${r.freeze?"ja, roh":"nein"} · Brotzeitbox: ${r.box}</div><p>${r.lead}</p>
-<div class="tools"><div class="step"><button data-p="-1" aria-label="weniger">−</button><span>${por(r)} ${r.unit}</span><button data-p="1" aria-label="mehr">+</button></div><button class="btn pri" id="add">Alle Zutaten auf die Liste</button><button class="btn" id="toplan">In den Wochenplan</button></div></div>
-<div class="cols"><section class="sec"><h2>Zutaten</h2>${r.g.map(([h,its],gi)=>`<div class="grp">${h}</div><ul class="ing">${its.map((it,ii)=>item(r,it,"chk",f,gi+"-"+ii)).join("")}</ul>`).join("")}<p class="meta" style="margin-top:10px">Haken = schon da. Plus = auf die Einkaufsliste.</p></section>
-<section class="sec"><h2>Zubereitung</h2><ol class="steps">${r.s.map((x,i)=>`<li data-s="${i}" class="${st.done[r.id+"|"+i]?"done":""}">${x}</li>`).join("")}</ol>
-<div class="warn"><h3>Zöliakie-Check</h3><ul>${r.c.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-<div class="tips"><h3>Vorbereiten und Aufbewahren</h3><ul>${r.p.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-<p class="src">Quelle: <a href="${r.src}">${r.srcn||"My Kids Lick The Bowl"}</a>${r.src2?`, Hackbällchen: <a href="${r.src2[1]}">${r.src2[0]}</a>`:""}${r.id.startsWith("ws-")?". Dein eigenes Rezept.":", auf Gluten geprüft."} Tippe einen Schritt an, um ihn abzuhaken.</p></section></div></div>`;
+app.innerHTML=`<div class="dhero${r.img?" hasimg":""}" style="--tint:${r.tint}"><div class="dpic">${pic(r)}</div><div class="dgrad"></div>
+<div class="dbar"><a class="rb" href="#" aria-label="Zurück zu den Rezepten"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><button class="btn glass" id="wake" hidden>Bildschirm anlassen</button></div>
+<div class="head dtitle wrap"><span class="kick">${esc(r.cat)}</span><h1>${esc(r.t)}</h1><div class="dmeta"><span>${r.min} Min</span><span>${r.freeze?"Einfrierbar":"Frisch essen"}</span><span>Brotzeitbox: ${esc(r.box||"nein")}</span></div></div></div>
+<div class="dbody"><div class="wrap"><p class="dlead">${esc(r.lead)}</p>
+<div class="tools"><div class="step"><button data-p="-1" aria-label="weniger">−</button><span>${por(r)} ${esc(r.unit)}</span><button data-p="1" aria-label="mehr">+</button></div><button class="btn pri" id="add">Alle Zutaten auf die Liste</button><button class="btn" id="toplan">In den Wochenplan</button></div>
+<div class="cols"><section class="sec"><h2>Zutaten</h2>${r.g.map(([h,its],gi)=>`<div class="grp">${esc(h)}</div><ul class="ing">${its.map((it,ii)=>item(r,it,"chk",f,gi+"-"+ii)).join("")}</ul>`).join("")}<p class="meta" style="margin-top:10px">Haken = schon da. Plus = auf die Einkaufsliste.</p></section>
+<section class="sec"><h2>Zubereitung</h2><ol class="steps">${r.s.map((x,i)=>`<li data-s="${i}" class="${st.done[r.id+"|"+i]?"done":""}">${esc(x)}</li>`).join("")}</ol>
+${r.c.length?`<div class="warn"><h3>Zöliakie-Check</h3><ul>${r.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+${r.p.length?`<div class="tips"><h3>Vorbereiten und Aufbewahren</h3><ul>${r.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+<p class="src">${r.src?`Quelle: <a href="${esc(r.src)}" rel="noopener">${esc(r.srcn||new URL(r.src).hostname)}</a>`:`Quelle: ${esc(r.srcn||"eigenes Rezept")}`}${r.id.startsWith("ws-")?". Dein eigenes Rezept.":r.imported?". Per KI importiert und auf Gluten geprüft – bitte die Hinweise oben gegenlesen.":", auf Gluten geprüft."} Tippe einen Schritt an, um ihn abzuhaken.</p>
+${r.imported&&cloudDb?'<button class="btn danger" id="delr">Rezept löschen</button>':""}</section></div></div></div>`;
 wakeInit()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SKIP=/^(Salz|kochendes|Rührei|Limette|Olivenöl zum)/;
@@ -494,7 +595,7 @@ function gateShow(html){gate.innerHTML=`<div class="gin"><div class="gate-art"><
 function gateErr(t){let e=gate.querySelector(".err");if(!e){e=document.createElement("p");e.className="err";gate.querySelector(".gin").appendChild(e)}e.textContent=t}
 const busy=(b,on,t)=>{if(!b)return;b.disabled=on;if(t)b.textContent=t};
 function showConfig(){gateShow(`<h1>Fast fertig</h1><p>Die App ist noch nicht mit eurer Datenbank verbunden. In der Datei config.js fehlen Supabase-Adresse und Schlüssel. Die Anleitung liegt im Projekt (README.md).</p>`)}
-function showLogin(email,neu){gateShow(`<h1>${neu?"Konto anlegen":"Familienrezepte"}</h1><p>${neu?"Einmalig mit E-Mail und einem Passwort deiner Wahl. Danach trittst du eurem Haushalt bei.":"Glutenfrei kochen, planen und einkaufen, gemeinsam für den ganzen Haushalt."}</p>
+function showLogin(email,neu){gateShow(`<h1>${neu?"Konto anlegen":"Waschtl’s Schmankerl"}</h1><p>${neu?"Einmalig mit E-Mail und einem Passwort deiner Wahl. Danach trittst du eurem Haushalt bei.":"Glutenfrei kochen, planen und einkaufen, gemeinsam für den ganzen Haushalt."}</p>
 <form id="g-pw" data-neu="${neu?1:""}"><label class="lab" for="g-email">E-Mail-Adresse</label><input id="g-email" class="fi" type="email" autocomplete="${neu?"username":"email"}" inputmode="email" required value="${esc(email||"")}" placeholder="name@beispiel.de">
 <label class="lab" for="g-pass" style="margin-top:12px">Passwort${neu?" (mind. 8 Zeichen)":""}</label><input id="g-pass" class="fi" type="password" autocomplete="${neu?"new-password":"current-password"}" required minlength="${neu?8:1}"><button class="btn pri">${neu?"Konto anlegen":"Anmelden"}</button></form>
 <button class="x" id="g-mode" style="margin-top:16px">${neu?"Ich habe schon ein Konto":"Noch kein Konto? Konto anlegen"}</button>`);gate.dataset.neu=neu?"1":""}
@@ -515,11 +616,37 @@ async function afterLogin(){const {data:{session}}=await sb.auth.getSession();if
 let row=null;try{const {data,error}=await sb.from("members").select("household_id,households(name,join_code)").eq("user_id",session.user.id).limit(1);if(error)throw error;row=data&&data[0]}catch(e){if(HH&&HH.id){startCloud(HH);return}gateShow(`<h1>Keine Verbindung</h1><p>Die App braucht beim ersten Start Internet. Bitte später noch einmal öffnen.</p>`);return}
 if(!row){showHousehold();return}
 HH={id:row.household_id,name:row.households&&row.households.name||"Familie",code:row.households&&row.households.join_code||"",email:session.user.email||""};SS("rz-hh",HH);startCloud(HH)}
+
+const IOV=document.createElement("div");IOV.className="iov";IOV.hidden=true;IOV.setAttribute("role","dialog");IOV.setAttribute("aria-modal","true");IOV.setAttribute("aria-label","Rezept importieren");document.body.appendChild(IOV);
+let impMode="link",impBusy=false;
+function impRender(msg,err){IOV.innerHTML=`<div class="ibox"><div class="igrip"></div><div class="ihead"><h2>Rezept holen</h2><button class="rb small" id="impX" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p class="meta">Aus einem Link oder einem Foto macht die KI ein glutenfreies Rezept auf Deutsch – direkt in eure Sammlung.</p>
+<div class="seg" role="tablist"><button role="tab" data-im="link" aria-selected="${impMode==="link"}">Link</button><button role="tab" data-im="foto" aria-selected="${impMode==="foto"}">Foto</button></div>
+${impBusy?`<div class="ibusy"><span class="spin"></span><b>KI liest das Rezept …</b><span class="meta">Das dauert meist 20–40 Sekunden.</span></div>`:impMode==="link"?`<form id="impF"><input id="impU" class="fi" type="url" inputmode="url" placeholder="https://… Rezeptseite einfügen" autocomplete="off" required><div class="irow"><button type="button" class="btn" id="impPaste">Einfügen</button><button class="btn pri">Rezept holen</button></div></form>`:`<div class="ifoto"><label class="btn pri big" for="impCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto aufnehmen</label><input id="impCam" type="file" accept="image/*" capture="environment" hidden>
+<label class="btn big" for="impLib"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m6 17 4.5-5 3 3.5 2-2L19 17"/></svg>Aus Fotos wählen</label><input id="impLib" type="file" accept="image/*" hidden>
+<p class="meta">Kochbuchseite, Notizzettel oder Screenshot. Ein Foto vom fertigen Gericht wird als Rezeptbild gespeichert.</p></div>`}
+${msg?`<p class="${err?"ierr":"iok"}">${esc(msg)}</p>`:""}</div>`;IOV.hidden=false;document.body.classList.add("noscroll")}
+function impClose(){if(impBusy)return;IOV.hidden=true;IOV.innerHTML="";document.body.classList.remove("noscroll")}
+function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no(fr.error);fr.onload=()=>{const im=new Image();im.onerror=()=>no(new Error("Bild nicht lesbar"));im.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85))};im.src=fr.result};fr.readAsDataURL(file)})}
+async function impRun(payload){if(!sb||!HH)return;impBusy=true;impRender();let msg="Import fehlgeschlagen.";
+try{const {data,error}=await sb.functions.invoke("import-recipe",{body:Object.assign({household:HH.id},payload)});
+if(error){try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(x){}throw new Error(msg)}
+if(!data||!data.ok)throw new Error((data&&data.error)||msg);
+impBusy=false;impClose();toast(data.warnung?"Importiert – bitte Gluten-Hinweis lesen":"„"+data.t+"“ ist da");location.hash="#r-"+data.id;if(cloudDb)cloudDb.refreshAll()}
+catch(e){impBusy=false;impRender(e.message||msg,true)}}
+IOV.addEventListener("click",async e=>{const t=e.target.closest("button,[data-im]")||e.target;if(e.target===IOV||t.id==="impX")return impClose();
+if(t.dataset&&t.dataset.im){impMode=t.dataset.im;impRender();return}
+if(t.id==="impPaste"){try{const v=await navigator.clipboard.readText();document.getElementById("impU").value=v.trim()}catch(x){toast("Bitte lange tippen und „Einsetzen“ wählen")}}});
+IOV.addEventListener("submit",e=>{if(e.target.id!=="impF")return;e.preventDefault();const v=document.getElementById("impU").value.trim();if(!/^https?:\/\//i.test(v)){impRender("Bitte einen vollständigen Link mit https:// einfügen.",true);return}impRun({url:v})});
+IOV.addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const img=await shrink(f);impRun({image:img})}catch(x){impRender("Das Bild konnte nicht gelesen werden.",true)}});
+app.addEventListener("click",async e=>{const b=e.target.closest("#impR,#delr");if(!b)return;
+if(b.id==="impR"){impMode="link";impRender();setTimeout(()=>{const u=document.getElementById("impU");if(u)u.focus()},50);return}
+if(b.id==="delr"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Wirklich löschen?";return}const id=location.hash.slice(3);try{await cloudDb.collection("rezepte").doc(id).delete();toast("Rezept gelöscht");location.hash=""}catch(x){toast("Löschen fehlgeschlagen")}}});
 function startCloud(h){gate.hidden=true;gate.innerHTML="";const db=makeDb(sb,h.id);cloudDb=db;startData(db)}
 function startData(db){const col=db.collection("einkauf");dbc=col;items=[];sync="laden";refresh();
 const timer=setTimeout(()=>{if(!loaded){sync="wartet";refresh()}},10000);
 db.collection("rezepte").onSnapshot(s=>{const sig=s.docs.map(d=>d.id+(d.data()||{}).t).join("|");if(sig===startData.sig)return;startData.sig=sig;
-R.splice(0,R.length,...s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r&&r.t&&Array.isArray(r.g)&&Array.isArray(r.s)).sort((a,b)=>String(a.t).localeCompare(String(b.t),"de")));
+R.splice(0,R.length,...s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r&&r.t&&Array.isArray(r.g)&&Array.isArray(r.s)).map(cleanR).sort((a,b)=>String(a.t).localeCompare(String(b.t),"de")));
 const h=location.hash.slice(1);const ae=document.activeElement;if(!(ae&&ae.id==="q")&&(h===""||h.startsWith("r-")))route();else if(h===""&&typeof grid==="function")grid()},()=>{});
 planCol=db.collection("plan");plan={};planCol.onSnapshot(s=>{const np={};s.docs.forEach(d=>{np[d.id]=d.data()||{}});plan=np;if(location.hash==="#woche"&&!pe&&!pq)week()},()=>{});
 famRef=db.doc("meta/familie");famRef.onSnapshot(d=>{const n=d.exists&&(d.data()||{}).names;const gs=d.exists&&(d.data()||{}).guests;const bz=d.exists&&(d.data()||{}).brotzeit;bzWho=typeof bz==="string"?bz.slice(0,40):null;try{SLOTS[2][1]=bzWho?"Brotzeit "+bzWho+" / Vorkochen":"Brotzeit / Vorkochen"}catch(x){}if(Array.isArray(gs))guests=gs.map(x=>String(x).slice(0,40));if(Array.isArray(n)&&n.length){fam=n.map(x=>String(x).slice(0,40));if(location.hash==="#woche"&&!pe&&!pq)week()}},()=>{});
@@ -535,8 +662,8 @@ if(!rows.length){toast("Nichts zu importieren");return}toast("Importiere "+rows.
 for(let i=0;i<rows.length;i+=200){const {error}=await sb.from("docs").upsert(rows.slice(i,i+200));if(error){toast("Import abgebrochen: "+error.message);return}}
 startData.sig=null;cloudDb.refreshAll();setTimeout(()=>location.reload(),900);toast(rows.length+" Einträge importiert")}
 app.addEventListener("change",e=>{if(e.target.id==="imp"&&e.target.files[0])importFile(e.target.files[0])});
-app.addEventListener("click",async e=>{if(e.target.id==="invite"){const url=location.origin+location.pathname;const text=`Komm in unseren Haushalt „${HH.name}“ in der Familienrezepte-App.\n\n1. Diesen Link in Safari öffnen: ${url}\n2. Teilen → „Zum Home-Bildschirm“\n3. Konto anlegen, dann „Mit Code beitreten“\n\nBeitrittscode: ${HH.code}`;
-if(navigator.share){try{await navigator.share({title:"Familienrezepte",text})}catch(x){}return}
+app.addEventListener("click",async e=>{if(e.target.id==="invite"){const url=location.origin+location.pathname;const text=`Komm in unseren Haushalt „${HH.name}“ in der App „Waschtl’s Schmankerl“.\n\n1. Diesen Link in Safari öffnen: ${url}\n2. Teilen → „Zum Home-Bildschirm“\n3. Konto anlegen, dann „Mit Code beitreten“\n\nBeitrittscode: ${HH.code}`;
+if(navigator.share){try{await navigator.share({title:"Waschtl’s Schmankerl",text})}catch(x){}return}
 try{await navigator.clipboard.writeText(text);toast("Einladung kopiert – jetzt in eine Nachricht einfügen")}catch(x){toast("Code: "+HH.code)}return}
 if(e.target.id==="logout"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Wirklich abmelden?";return}try{await sb.auth.signOut()}catch(x){}try{Object.keys(localStorage).filter(k=>k.startsWith("rz-c-")||k==="rz-hh").forEach(k=>localStorage.removeItem(k))}catch(x){}location.hash="";location.reload()}});
 (async()=>{if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){if(CFG.allowLocal)return;showConfig();return}

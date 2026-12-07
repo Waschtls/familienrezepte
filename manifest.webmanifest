@@ -1,7 +1,7 @@
 {
-  "name": "Familienrezepte",
-  "short_name": "Rezepte",
-  "description": "Glutenfreie Familienrezepte, Wochenplan und Einkaufsliste",
+  "name": "Waschtl’s Schmankerl",
+  "short_name": "Schmankerl",
+  "description": "Waschtl’s Schmankerl – glutenfreie Rezepte, Wochenplan und Einkaufsliste für die Familie",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
