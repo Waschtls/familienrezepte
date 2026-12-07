@@ -370,13 +370,41 @@ body.noscroll{overflow:hidden}
 .ierr{color:var(--red);background:var(--redbg);border-radius:12px;padding:10px 12px;font-weight:600}
 .iok{color:var(--green)}
 
+/* ANG v1 */
+.tab{max-width:560px}
+.tab a{font-size:11.5px;padding-inline:4px}
+.oseg{grid-template-columns:repeat(3,1fr);margin:14px 0 6px}
+.osec{font-size:24px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+.osec small{font:700 12px var(--fb);background:var(--panel);color:var(--muted);border-radius:999px;padding:3px 9px}
+.olist{display:grid;gap:10px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.ocard{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:12px;align-items:center;background:var(--surface);border-radius:20px;padding:10px;box-shadow:var(--sh-1)}
+.oimg{position:relative;width:84px;height:84px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.oimg img{width:100%;height:100%;object-fit:contain}
+.ochain{font:900 16px var(--fb);color:#1f5aa6;letter-spacing:.02em}
+.ocard.dm .ochain{color:#d0202e;font-size:22px}
+.ogf{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;font:800 9.5px var(--fb);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--brand);border-radius:6px;padding:2px 0}
+.otx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.otx small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otx h4{margin:0;font:700 15px/1.25 var(--fb);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.otx h4 a{color:inherit;text-decoration:none}
+.owhy{font-size:12px;font-weight:700;color:var(--green)}
+.oprice{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.oprice b{font:600 21px var(--fd);color:var(--ink);font-variation-settings:"SOFT" 100}
+.oprice span{font-size:12px;color:var(--muted)}
+.owhen{font-size:12px;font-weight:800;color:var(--muted)}
+.owhen.drop{color:var(--accent)}
+.oadd{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;font:700 24px/1 var(--fb);cursor:pointer;box-shadow:0 6px 14px -6px rgba(26,58,42,.6)}
+.oadd.on{background:var(--panel);color:var(--green);box-shadow:none;font-size:18px}
+.ofoot{margin:22px 0 8px;font-size:12px}
+
 </style>
 </head>
 <body>
 
 <div id="gate" hidden></div>
 <main id="app"><div class="wrap top"><h1>Unsere Rezepte</h1><p>Glutenfrei für die ganze Familie</p></div></main>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gl" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/><feSpecularLighting in="b" surfaceScale="2.2" specularConstant=".75" specularExponent="22" lighting-color="#ffffff" result="s"><fePointLight x="6" y="-14" z="34"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".75" result="lit"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="sb"/><feOffset in="sb" dy="1.6" result="so"/><feFlood flood-color="#3a2408" flood-opacity=".25"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="lit"/></feMerge></filter></defs></svg><nav class="tab" aria-label="Bereiche"><a href="#" id="t1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-1.1 5.5-1 8 .9 2.5-1.9 5.4-2 8-.9v13c-2.6-1.1-5.5-1-8 .9-2.5-1.9-5.4-2-8-.9z"/><path d="M12 6.5v13.4"/></svg><span>Rezepte</span></a><a href="#woche" id="t3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10.2h17M8.2 3v4M15.8 3v4"/><path d="M8.5 14.6h2.2M13.3 14.6h2.2M8.5 17.4h2.2"/></svg><span>Woche</span></a><a href="#einkauf" id="t2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 9.2h16.4l-1.7 9.3a2.2 2.2 0 0 1-2.2 1.8H7.7a2.2 2.2 0 0 1-2.2-1.8z"/><path d="M8.6 9.2 11 3.8M15.4 9.2 13 3.8"/><path d="M9.6 13.2v3.4M14.4 13.2v3.4"/></svg><span>Einkauf</span></a></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gl" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/><feSpecularLighting in="b" surfaceScale="2.2" specularConstant=".75" specularExponent="22" lighting-color="#ffffff" result="s"><fePointLight x="6" y="-14" z="34"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".75" result="lit"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="sb"/><feOffset in="sb" dy="1.6" result="so"/><feFlood flood-color="#3a2408" flood-opacity=".25"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="lit"/></feMerge></filter></defs></svg><nav class="tab" aria-label="Bereiche"><a href="#" id="t1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-1.1 5.5-1 8 .9 2.5-1.9 5.4-2 8-.9v13c-2.6-1.1-5.5-1-8 .9-2.5-1.9-5.4-2-8-.9z"/><path d="M12 6.5v13.4"/></svg><span>Rezepte</span></a><a href="#woche" id="t3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10.2h17M8.2 3v4M15.8 3v4"/><path d="M8.5 14.6h2.2M13.3 14.6h2.2M8.5 17.4h2.2"/></svg><span>Woche</span></a><a href="#angebote" id="t4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.2V4.8c0-.7.6-1.3 1.3-1.3h7.4l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8.2" cy="8.2" r="1.6"/></svg><span>Angebote</span></a><a href="#einkauf" id="t2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 9.2h16.4l-1.7 9.3a2.2 2.2 0 0 1-2.2 1.8H7.7a2.2 2.2 0 0 1-2.2-1.8z"/><path d="M8.6 9.2 11 3.8M15.4 9.2 13 3.8"/><path d="M9.6 13.2v3.4M14.4 13.2v3.4"/></svg><span>Einkauf</span></a></nav>
 <div class="toast" id="toast" hidden></div>
 <div id="sheet" hidden></div>
 
@@ -643,6 +671,64 @@ IOV.addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0
 app.addEventListener("click",async e=>{const b=e.target.closest("#impR,#delr");if(!b)return;
 if(b.id==="impR"){impMode="link";impRender();setTimeout(()=>{const u=document.getElementById("impU");if(u)u.focus()},50);return}
 if(b.id==="delr"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Wirklich löschen?";return}const id=location.hash.slice(3);try{await cloudDb.collection("rezepte").doc(id).delete();toast("Rezept gelöscht");location.hash=""}catch(x){toast("Löschen fehlgeschlagen")}}});
+
+/* ---------- Angebote ---------- */
+let OFF=(()=>{try{return JSON.parse(localStorage.getItem("rz-off")||"null")}catch(e){return null}})(),OFFLOAD=false;const OST={tab:"euch",cat:"alle",q:"",added:{}};
+const OCAT={"groente-fruit":"Obst & Gemüse","vlees":"Fleisch & Wurst","vis":"Fisch","kaas":"Käse","zuivel-eieren":"Milch & Eier","brood-bakkerij":"Brot & Backwaren","ontbijt":"Frühstück","pasta-rijst-wereldkeuken":"Nudeln & Reis","soepen-conserven-sauzen":"Konserven & Saucen","diepvries":"Tiefkühl","snoep-koek-chips":"Süßes & Snacks","koffie-thee":"Kaffee & Tee","frisdrank":"Getränke","wijn":"Wein","sterke-drank":"Spirituosen","drogisterij":"Drogerie","huisdier":"Tier","overig":"Sonstiges"};
+const OSTOP=new Set("glutenfrei glutenfreie glutenfreies frisch frische frischer gehackt gerieben geriebener fein feine gemahlen getrocknet getrocknete groß große großes kleine klein mittelgroße stück stücke nach bedarf oder und für zum zur servieren packung dose bio optional etwas prise geschmack weich weiche zimmerwarm gewürfelt geschnitten ganze ganzer extra reife reifer sehr light zartbitter ungesüßt ungesalzen gesalzen hell dunkel natur classic original mit ohne aus von der die das den dem ein eine einer neu vegan".split(" "));
+function otok(t){return String(t||"").toLowerCase().replace(/\(.*?\)/g," ").split(/[^a-zäöüß]+/).filter(w=>w.length>=4&&!OSTOP.has(w)).map(w=>w.replace(/(en|n|e|s)$/,""))}
+function omatch(need,o){const b=String(o.brand||"").toLowerCase();const ot=otok(o.name).filter(w=>!b||!b.includes(w)).slice(0,2);return need.some(n=>ot.some(w=>w===n||(n.length>=5&&w.length>=5&&(w.startsWith(n)||n.startsWith(w)))))}
+const euro=x=>typeof x==="number"?x.toFixed(2).replace(".",",")+" €":"";
+const odate=d=>{if(!d)return "";const x=new Date(d+"T12:00:00");return DN[(x.getDay()+6)%7]+" "+x.getDate()+"."+(x.getMonth()+1)+"."};
+async function offLoad(force){if(!sb||OFFLOAD)return;if(!force&&OFF&&Date.now()-OFF.t<30*60e3)return;OFFLOAD=true;
+try{const [a,m]=await Promise.all([sb.from("shared_docs").select("id,data").eq("col","angebote"),sb.from("shared_docs").select("data").eq("col","angebote_meta")]);
+if(a.error)throw a.error;OFF={t:Date.now(),at:m.data&&m.data[0]&&m.data[0].data.at,list:a.data.map(r=>Object.assign({},r.data,{id:r.id}))};try{localStorage.setItem("rz-off",JSON.stringify(OFF))}catch(e){}}
+catch(e){toast(navigator.onLine?"Angebote konnten nicht geladen werden":"Offline – zeige letzten Stand")}finally{OFFLOAD=false;if(location.hash==="#angebote")offers()}}
+function ocard(o,why){const added=OST.added[o.id];const img=typeof o.img==="string"&&/^https:\/\//.test(o.img)?o.img:null;const url=typeof o.url==="string"&&/^https:\/\//.test(o.url)?o.url:null;
+const when=o.chain==="aldi"?(o.status==="upcoming"?"ab "+odate(o.from):"bis "+odate(o.until)+(o.until_est?"*":"")):(o.drop&&o.prev?"statt "+euro(o.prev):"");
+return `<article class="ocard${o.chain==="dm"?" dm":""}"><div class="oimg">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="ochain">${o.chain==="dm"?"dm":"ALDI"}</span>`}${o.gf?'<span class="ogf">glutenfrei</span>':""}</div>
+<div class="otx"><small>${esc(o.brand||"")}${o.qty?" · "+esc(o.qty):""}</small><h4>${url?`<a href="${esc(url)}" rel="noopener">${esc(o.name)}</a>`:esc(o.name)}</h4>${why?`<span class="owhy">für ${esc(why)}</span>`:""}
+<div class="oprice"><b>${euro(o.price)}</b>${o.unit_price&&o.unit?`<span>${euro(o.unit_price)}/${esc(o.unit)}</span>`:""}</div><span class="owhen${o.drop?" drop":""}">${esc(when)}</span></div>
+<button class="oadd${added?" on":""}" data-oadd="${esc(o.id)}" aria-label="${esc(o.name)} auf die Einkaufsliste">${added?"✓":"+"}</button></article>`}
+function offers(){if(!sb){app.innerHTML=`<div class="wrap top"><h1>Angebote</h1><div class="empty">Angebote gibt es in der eigenen App mit Anmeldung.</div></div>`;return}
+if(!OFF)offLoad();else offLoad();
+const L=(OFF&&OFF.list)||[];const aldi=L.filter(o=>o.chain==="aldi"),dmL=L.filter(o=>o.chain==="dm");
+const tabs=[["euch","Für euch"],["aldi","Prospekt"],["gf","Glutenfrei"]];
+let body="";
+if(!OFF){body=`<div class="ibusy"><span class="spin"></span><span class="meta">Angebote werden geladen …</span></div>`}
+else if(OST.tab==="euch"){
+ const m=monday(0),today=iso(new Date());const planNeed=[];
+ [...Array(7)].forEach((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d);if(k<today)return;const p=plan[k]||{};SLOTS.forEach(([sl])=>{const e=p[sl];const r=e&&e.r&&R.find(x=>x.id===e.r);if(r)r.g.flatMap(g=>g[1]).forEach(it=>{if(!SKIP.test(it[2]))planNeed.push([otok(it[2]),r.t+" ("+DN[i]+")"])})})});
+ const listNeed=items.filter(i=>!i.done).map(i=>[otok(i.n),"Einkaufsliste: "+i.n]);
+ const hits=new Map();const pool=[...aldi,...dmL.filter(o=>o.drop)];
+ for(const [tk,why] of [...planNeed,...listNeed]){if(!tk.length)continue;for(const o of pool){if(!hits.has(o.id)&&omatch(tk,o))hits.set(o.id,[o,why])}}
+ const hp=[...hits.values()].filter(([,w])=>!w.startsWith("Einkaufsliste")),hl=[...hits.values()].filter(([,w])=>w.startsWith("Einkaufsliste"));
+ const drops=dmL.filter(o=>o.drop&&!hits.has(o.id));
+ body=`<h2 class="osec">Zu eurem Wochenplan</h2>${hp.length?`<div class="olist">${hp.map(([o,w])=>ocard(o,w)).join("")}</div>`:`<p class="meta">Für die geplanten Gerichte dieser Woche ist gerade nichts im Angebot.</p>`}
+ <h2 class="osec">Zu eurer Einkaufsliste</h2>${hl.length?`<div class="olist">${hl.map(([o,w])=>ocard(o,w.replace("Einkaufsliste: ",""))).join("")}</div>`:`<p class="meta">Keine Treffer zu den offenen Einträgen.</p>`}
+ <h2 class="osec">Weitere Glutenfrei-Schnäppchen bei dm</h2>${drops.length?`<div class="olist">${drops.map(o=>ocard(o)).join("")}</div>`:`<p class="meta">Noch keine Preissenkungen erkannt. Die App vergleicht die dm-Preise täglich, nach ein paar Tagen erscheinen hier Schnäppchen.</p>`}`}
+else if(OST.tab==="aldi"){
+ const cats=[...new Set(aldi.map(o=>o.cat||"overig"))].sort((a,b)=>(OCAT[a]||a).localeCompare(OCAT[b]||b,"de"));
+ const q=norm(OST.q||"");const list=aldi.filter(o=>(OST.cat==="alle"||(o.cat||"overig")===OST.cat)&&(!q||norm(o.name+" "+(o.brand||"")).includes(q)));
+ const groups=[...new Set(list.map(o=>o.from||""))].sort();
+ body=`<input id="oq" class="fi search" type="search" placeholder="Im Prospekt suchen" value="${esc(OST.q)}" aria-label="Aldi-Angebote durchsuchen">
+ <div class="chips"><button class="chip" data-ocat="alle" aria-pressed="${OST.cat==="alle"}">Alle ${aldi.length}</button>${cats.map(c=>`<button class="chip" data-ocat="${esc(c)}" aria-pressed="${OST.cat===c}">${esc(OCAT[c]||c)}</button>`).join("")}</div>
+ ${groups.map(g=>{const l=list.filter(o=>(o.from||"")===g);return `<h2 class="osec">${g?"Ab "+odate(g):"Aktuell"}<small>${l.length}</small></h2><div class="ogrid">${l.map(o=>ocard(o)).join("")}</div>`}).join("")||'<p class="meta">Nichts gefunden.</p>'}`}
+else{
+ const gfA=aldi.filter(o=>o.gf);const byCat={};dmL.forEach(o=>{const c=(o.cat||"Sonstiges").split(">")[0].trim();(byCat[c]=byCat[c]||[]).push(o)});
+ body=`${gfA.length?`<h2 class="osec">Aldi Süd<small>${gfA.length}</small></h2><div class="olist">${gfA.map(o=>ocard(o)).join("")}</div>`:`<p class="meta" style="margin-top:14px">Aldi hat diese Woche keine als glutenfrei gekennzeichneten Aktionsartikel.</p>`}
+ ${Object.keys(byCat).sort((a,b)=>a.localeCompare(b,"de")).map(c=>`<h2 class="osec">dm · ${esc(c)}<small>${byCat[c].length}</small></h2><div class="olist">${byCat[c].sort((a,b)=>(b.drop?1:0)-(a.drop?1:0)||a.price-b.price).map(o=>ocard(o)).join("")}</div>`).join("")}`}
+const at=OFF&&OFF.at?new Date(OFF.at):null;
+app.innerHTML=`<div class="wrap top"><h1>Angebote</h1><p class="meta">${at?"Stand "+DN[(at.getDay()+6)%7]+" "+at.getDate()+"."+(at.getMonth()+1)+"., "+String(at.getHours()).padStart(2,"0")+":"+String(at.getMinutes()).padStart(2,"0")+" Uhr":"Aldi Süd und dm"} · Aldi-<a href="https://www.prijsprofeet.de" rel="noopener">Angebote über PrijsProfeet</a> · dm-Preise von dm.de</p>
+<div class="seg oseg" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-otab="${k}" aria-selected="${OST.tab===k}">${l}</button>`).join("")}</div>${body}
+<p class="meta ofoot">Preise ohne Gewähr. * Enddatum geschätzt. Glutenfrei-Kennzeichnung laut Händler, im Laden bitte trotzdem das Etikett prüfen.</p></div>`;
+const oq=document.getElementById("oq");if(oq&&OST.qf){oq.focus();oq.setSelectionRange(oq.value.length,oq.value.length)}}
+app.addEventListener("click",e=>{const t=e.target.closest("[data-otab],[data-ocat],[data-oadd]");if(!t)return;
+if(t.dataset.otab){OST.tab=t.dataset.otab;offers();window.scrollTo(0,0);return}
+if(t.dataset.ocat){OST.cat=t.dataset.ocat;offers();return}
+if(t.dataset.oadd){const o=((OFF&&OFF.list)||[]).find(x=>x.id===t.dataset.oadd);if(!o||OST.added[o.id])return;
+addItems([{n:(o.brand&&o.chain==="aldi"?o.name:o.name).slice(0,80),a:o.qty||"",s:o.chain==="dm"?"dm":"aldi",p:"angebot",d:(euro(o.price)+(o.chain==="aldi"&&o.from?" · ab "+odate(o.from):"")).trim(),done:false,gf:!!o.gf,t:Date.now()}]).then(r=>{if(r){OST.added[o.id]=1;toast("Auf der Einkaufsliste");if(location.hash==="#angebote")offers()}})}});
+app.addEventListener("input",e=>{if(e.target.id==="oq"){OST.q=e.target.value;OST.qf=1;offers()}});
 function startCloud(h){gate.hidden=true;gate.innerHTML="";const db=makeDb(sb,h.id);cloudDb=db;startData(db)}
 function startData(db){const col=db.collection("einkauf");dbc=col;items=[];sync="laden";refresh();
 const timer=setTimeout(()=>{if(!loaded){sync="wartet";refresh()}},10000);
@@ -681,8 +767,8 @@ function wakeInit(){const b=document.getElementById("wake");if(!b||!("wakeLock" 
 b.onclick=async()=>{try{if(lock){await lock.release();lock=null}else{lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null;wakeInit()})}}catch(e){b.textContent="Hier nicht verfügbar";b.disabled=true;return}wakeInit()}}
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,1800)}
 function route(){const h=location.hash.slice(1);const r=h.startsWith("r-")&&R.find(x=>x.id===h.slice(2));
-badge();const cur=h==="einkauf"?"t2":h==="woche"?"t3":"t1";["t1","t2","t3"].forEach(t=>document.getElementById(t).setAttribute("aria-current",t===cur?"page":"false"));
-if(h==="einkauf")shop();else if(h==="woche")week();else if(r)detail(r);else home()}
+badge();const cur=h==="einkauf"?"t2":h==="woche"?"t3":h==="angebote"?"t4":"t1";["t1","t2","t3","t4"].forEach(t=>document.getElementById(t).setAttribute("aria-current",t===cur?"page":"false"));
+if(h==="einkauf")shop();else if(h==="woche")week();else if(h==="angebote")offers();else if(r)detail(r);else home()}
 const sh=document.getElementById("sheet");
 const FAM_DEF=["Ich"];const GUEST_DEF=["Oma (1)","Freunde (2)"];let bzWho=null;const BZ=()=>bzWho&&fam.includes(bzWho)?[bzWho]:[...fam];
 let guests=LS("rz-guests")||GUEST_DEF,fam=LS("rz-fam")||FAM_DEF,plan=LS("rz-plan")||{},planCol=null,famRef=null,wk=0,pe=null;

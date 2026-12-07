@@ -142,3 +142,7 @@ create policy "Alle Angemeldeten lesen den Grundstock" on public.shared_docs
   for select to authenticated using (true);
 revoke all on public.shared_docs from anon;
 grant select on public.shared_docs to authenticated;
+
+-- Server-Funktionen (Edge Functions) schreiben den Grundstock und die Angebote mit der service_role.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.shared_docs, public.docs, public.households, public.members to service_role;
