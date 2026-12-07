@@ -126,3 +126,19 @@ begin
     alter publication supabase_realtime add table public.docs;
   end if;
 end $$;
+
+-- Gemeinsamer Rezept-Grundstock: für alle angemeldeten Haushalte sichtbar, nur lesbar.
+-- Befüllt wird er ausschließlich über den SQL Editor (oder den Supabase-Connector), nicht aus der App.
+create table if not exists public.shared_docs (
+  col text not null check (col ~ '^[a-z_]{1,40}$'),
+  id text not null check (length(id) between 1 and 200),
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (col, id)
+);
+alter table public.shared_docs enable row level security;
+drop policy if exists "Alle Angemeldeten lesen den Grundstock" on public.shared_docs;
+create policy "Alle Angemeldeten lesen den Grundstock" on public.shared_docs
+  for select to authenticated using (true);
+revoke all on public.shared_docs from anon;
+grant select on public.shared_docs to authenticated;

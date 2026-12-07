@@ -474,7 +474,7 @@ const K=c=>"rz-c-"+hh+"-"+c;const cache={},subs={},loadedC={},timers={};
 const getC=c=>cache[c]||(cache[c]=new Map(Object.entries(LS(K(c))||{})));
 const persist=c=>SS(K(c),Object.fromEntries(getC(c)));
 const emit=c=>(subs[c]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}});
-async function load(c){const {data,error}=await sb.from("docs").select("id,data").eq("household_id",hh).eq("col",c);if(error)throw error;cache[c]=new Map(data.map(r=>[r.id,r.data||{}]));loadedC[c]=true;persist(c);emit(c)}
+async function load(c){const {data,error}=await sb.from("docs").select("id,data").eq("household_id",hh).eq("col",c);if(error)throw error;let base=[];if(c==="rezepte"){const r=await sb.from("shared_docs").select("id,data").eq("col",c);if(!r.error&&r.data)base=r.data}cache[c]=new Map([...base,...data].map(r=>[r.id,r.data||{}]));loadedC[c]=true;persist(c);emit(c)}
 const reload=c=>{clearTimeout(timers[c]);timers[c]=setTimeout(()=>load(c).catch(()=>{}),250)};
 const fail=(c,e)=>{toast(navigator.onLine?"Konnte nicht gespeichert werden":"Offline: Änderung nicht gespeichert");reload(c);throw e};
 function docRef(c,id){return{id,
