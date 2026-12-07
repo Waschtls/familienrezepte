@@ -25,9 +25,9 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf7f0,#14120f);--surface:light-dark(#ffffff,#1e1b16);--panel:light-dark(#f3ede2,#27231c);
 --ink:light-dark(#1f1a14,#f3eee6);--muted:light-dark(#6e655a,#aaa192);--line:light-dark(#e9e1d3,#363027);
---green:light-dark(#1f6b47,#80d2a4);--on-pri:light-dark(#ffffff,#0f2419);--accent:light-dark(#e4572e,#ff8a65);--saffron:light-dark(#f2b13a,#f5c35e);
+--green:light-dark(#1f6b47,#80d2a4);--on-pri:light-dark(#ffffff,#0f2419);--accent:light-dark(#e4572e,#ff8a65);--saffron:light-dark(#e9c46a,#f0d185);
 --red:light-dark(#b3261e,#ff8a73);--redbg:light-dark(#fce9e6,#331a15);
---brand:#1f6b47;--brand-deep:#123f2a;
+--brand:#1f6b47;--brand-deep:#1a3a2a;
 --r-lg:22px;--r-md:14px;--r-sm:10px;
 --sh-1:0 1px 2px light-dark(rgba(70,45,10,.06),rgba(0,0,0,.4)),0 6px 18px light-dark(rgba(70,45,10,.07),rgba(0,0,0,.35));
 --sh-2:0 2px 6px light-dark(rgba(70,45,10,.08),rgba(0,0,0,.45)),0 18px 40px light-dark(rgba(70,45,10,.14),rgba(0,0,0,.5));
@@ -174,7 +174,7 @@ img{max-width:100%}
 #gate .lab{margin-top:18px}
 #gate .btn{width:100%;justify-content:center;margin-top:10px}
 #gate .err{color:var(--red);font-weight:600;margin-top:12px}
-.gate-art{width:84px;height:84px;border-radius:24px;background:linear-gradient(160deg,#2a8a5c,var(--brand) 55%,var(--brand-deep));box-shadow:0 10px 24px rgba(31,107,71,.35);display:grid;place-items:center;margin-bottom:22px}
+.gate-art{width:88px;height:88px;border-radius:24px;background:#fffdf8;box-shadow:0 10px 24px rgba(26,58,42,.18),inset 0 0 0 1px rgba(26,58,42,.08);display:grid;place-items:center;margin-bottom:22px}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);margin:26px 0 4px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .hhbox{margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
@@ -186,8 +186,8 @@ h1,h2,h3{font-variation-settings:"SOFT" 100;font-weight:600;letter-spacing:-.025
 .top{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
 .top h1{font-size:clamp(34px,7vw,52px)}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;font:700 15px var(--fb);letter-spacing:-.01em;color:var(--ink)}
-.brand .mk{width:36px;height:36px;border-radius:11px;background:linear-gradient(160deg,#2a8a5c,var(--brand) 55%,var(--brand-deep));display:grid;place-items:center;box-shadow:0 4px 12px rgba(31,107,71,.35),inset 0 1px 0 rgba(255,255,255,.25)}
-.brand .mk svg{width:26px;height:26px}
+.brand .mk{width:44px;height:44px;border-radius:13px;background:#fffdf8;display:grid;place-items:center;box-shadow:var(--sh-1),inset 0 0 0 1px rgba(26,58,42,.08)}
+.brand .mk svg{width:29px;height:38px}
 .brand small{display:block;font:600 12px var(--fb);color:var(--muted);letter-spacing:0}
 .brand .gfb{margin-left:auto;font:800 11px var(--fb);letter-spacing:.04em;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:999px;padding:5px 10px}
 .hello{font:600 15px var(--fb);color:var(--muted);margin:0 0 2px}
@@ -340,7 +340,7 @@ const lab=["mittag","abend","brotzeit"].map(s=>{const e=p[s];const r=e&&e.r&&R.f
 return r?`<a class="tslot on" href="#r-${r.id}"><small>${l}</small><span>${esc(nm)}</span></a>`:`<a class="tslot${nm?" on":" off"}" href="#woche"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("");
 return `<section class="todayb" aria-label="Heute"><div class="tdh"><b>Heute</b><span>${DN[(d.getDay()+6)%7]} ${d.getDate()}.${d.getMonth()+1}.</span><a href="#woche">Woche ›</a></div><div class="tds">${lab}</div></section>`}catch(e){return ""}}
 function card(r){return `<a class="card" href="#r-${r.id}" style="--tint:${r.tint}"><div class="pic">${ART[r.art]||ART.pot}</div><div class="b"><h2>${r.t}</h2><div class="meta">${r.min} Min · ${r.base} ${r.unit}</div><div class="badges">${r.freeze?'<span class="bd ok">Einfrierbar</span>':""}${r.box==="ja"||r.box==="kalt ja"?'<span class="bd ok">Brotzeitbox</span>':""}${r.min<=30?'<span class="bd">Schnell</span>':""}</div></div></a>`}
-function home(){app.innerHTML=`<div class="wrap top"><div class="brand"><span class="mk"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 20h26c0 8-6 13-13 13S7 28 7 20z" fill="#fbf6ea"/><ellipse cx="20" cy="20" rx="13" ry="2.6" fill="#f0a05e"/><path d="M14 15.5c2-3 0-4.5 2-7.5M20 15c2-3 0-4.5 2-7.5M26 15.5c2-3 0-4.5 2-7.5" stroke="#fbf6ea" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span><span>Familienrezepte<small>${R.length} Rezepte</small></span><span class="gfb">100 % GLUTENFREI</span></div><p class="hello">${hello()}</p><h1>Was kochen wir?</h1>${todayCard()}
+function home(){app.innerHTML=`<div class="wrap top"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>Familienrezepte · ${R.length} Rezepte</small></span><span class="gfb">100 % GLUTENFREI</span></div><p class="hello">${hello()}</p><h1>Was kochen wir?</h1>${todayCard()}
 <input id="q" class="fi search" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen">
 <div class="chips">${F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join("")}</div><div id="grid"></div></div>`;grid()}
 function grid(){const el=document.getElementById("grid");if(!el)return;const q=norm(st.q||"");
@@ -490,7 +490,7 @@ sb.channel("hh-"+hh).on("postgres_changes",{event:"*",schema:"public",table:"doc
 const refreshAll=()=>Object.keys(loadedC).forEach(reload);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAll()});addEventListener("online",refreshAll);
 return{collection:c=>colRef(c),doc:p=>{const [c,id]=p.split("/");return docRef(c,id)},refreshAll}}
-function gateShow(html){gate.innerHTML=`<div class="gin"><div class="gate-art"><svg viewBox="0 0 40 40" width="56" height="56"><path d="M7 20h26c0 8-6 13-13 13S7 28 7 20z" fill="#fff"/><path d="M13 16c2-4 4 0 6-4M20 16c2-4 4 0 6-4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>${html}</div>`;gate.hidden=false}
+function gateShow(html){gate.innerHTML=`<div class="gin"><div class="gate-art"><svg width="58" height="72" viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></div>${html}</div>`;gate.hidden=false}
 function gateErr(t){let e=gate.querySelector(".err");if(!e){e=document.createElement("p");e.className="err";gate.querySelector(".gin").appendChild(e)}e.textContent=t}
 const busy=(b,on,t)=>{if(!b)return;b.disabled=on;if(t)b.textContent=t};
 function showConfig(){gateShow(`<h1>Fast fertig</h1><p>Die App ist noch nicht mit eurer Datenbank verbunden. In der Datei config.js fehlen Supabase-Adresse und Schlüssel. Die Anleitung liegt im Projekt (README.md).</p>`)}
