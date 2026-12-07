@@ -1,0 +1,4 @@
+# Persönliche Daten nie ins öffentliche Repo
+*Daten*.json
+export/
+.DS_Store
