@@ -13,3 +13,16 @@ Status: offen · geplant · umgesetzt · verworfen
 | 6 | Header (Kopfbereich der Startseite) hübscher gestalten | Design | offen | aktuell Logo-Kachel + Name + „+ Rezept“-Platz; Varianten mit Logo groß/Wortmarke, Begrüßung, Wetter/Datum zeigen und wählen lassen |
 | 7 | Design cleaner: weniger Erd- und gedeckte Töne, weniger „KI-Look“ | Design | offen | Richtung: weißer Grund statt Creme, klare Sans-Schrift statt weicher Serife, eine kräftige Akzentfarbe aus dem Logo (Blau/Dunkelgrün), kaum Verläufe/Schatten/Tönungen, echte Fotos (Nr. 3) statt Illustrationen; Header (Nr. 6) gleich mitdenken |
 | 8 | Woche: beim Öffnen automatisch zum heutigen Tag scrollen und die nächste Mahlzeit hervorheben (z. B. ab 14 Uhr das Abendessen) | Woche | offen | Vorschlag Zeitgrenzen: bis 13:30 Mittag, danach Abend; Brotzeit (Vorkochen) am Vorabend hervorheben; nach 20 Uhr springt es auf morgen |
+| 9 | Betreuer-Freigabe + Info-/Notfallkarte (Link ohne Konto + PDF für Oma, Kita, Gastgeber) | Sicherheit | offen | Recherche: größter Hebel; kostenlos lassen (Weiterempfehlung) |
+| 10 | „Unsere geprüften Produkte“ – Haushaltsliste mit Etikettfoto, Laden, zuletzt geprüft | Einkauf/Sicherheit | offen | Grundlage für späteren Barcode-Scan |
+| 11 | Brotzeitbox-/Kita-Planer im Wochenplan | Woche | offen | täglicher Bedarf |
+| 12 | Gäste-/Kindergeburtstag-Modus (wir laden ein / wir sind eingeladen) | Woche/Rezepte | offen | baut auf Gäste-Logik auf |
+| 13 | Starter-Modus „Neu diagnostiziert“ (Küchen-Checkliste, Basisrezepte, Info DE/AT) | Inhalte | offen | reine Inhalte |
+| 14 | Barcode-Scan als Hinweisgeber (Open Food Facts) → Geprüft-Liste | Einkauf | offen | nie „sicher“-Urteil, erst nach Nr. 10 |
+| 15 | Gefrierfach-Liste fürs Vorkochen | Woche | offen | schlank halten |
+| 16 | Nährstoff-Tags (ballaststoff-/eisenreich, Pseudogetreide) + bayerische Saison-Karte | Rezepte | offen | kein Tracking pro Person |
+| 17 | Kochmodus (Bildschirm an, große Schritte, Timer) | Rezepte | offen | |
+| 18 | Datenexport (Rezepte/Liste als Datei) | Vertrauen | offen | |
+| 19 | Monetarisierung | Geschäft | in Recherche | Freemium/Haushalts-Abo, Kooperationen, Blog-Kopplung |
+
+Bewusst nicht: Steuer-Kosten-Tracker (DE nicht absetzbar), eigener Restaurantfinder, offene Community, Nährwert-/Symptom-Tracking pro Person, eigene Kinderkonten.
