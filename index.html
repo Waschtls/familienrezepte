@@ -596,6 +596,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .och{font-weight:800;color:var(--ink)}.ogft{font-weight:800;color:var(--green)}
 @media(min-width:760px){.deck,.dbtn,.dhint{margin-left:auto;margin-right:auto}.today{text-align:center}.th{margin-left:auto;margin-right:auto}}
 
+/* ART v1 – gezeichnete Bilder */
+img.ill{object-fit:cover;background:#faf5ea}
+.bpic img.ill,.dpicw img.ill{width:100%;height:100%}
+.dhero .dpic img.ill{object-position:center 60%}
+.ico.ico2{background:#faf5ea!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)!important;overflow:hidden}
+.ico.ico2 img{width:118%;height:118%;margin:-9%;display:block}
+
 </style>
 </head>
 <body>
@@ -609,6 +616,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
+<script src="art.js"></script>
 <script>
 {
 const R=[];
@@ -647,9 +655,12 @@ function cleanR(r){const c=x=>typeof x==="string"?x.replace(/[<>]/g,""):x;const 
 const o=Object.assign({},r,{t:c(r.t),lead:c(r.lead||""),unit:c(r.unit||""),cat:c(r.cat||"Hauptgericht"),srcn:c(r.srcn||""),s:arr(r.s),c:arr(r.c),p:arr(r.p),tags:Array.isArray(r.tags)?r.tags:[],
 g:Array.isArray(r.g)?r.g.map(g=>[c(g[0]),Array.isArray(g[1])?g[1].map(it=>it.map(c)):[]]):[]});
 o.tint=/^#[0-9a-fA-F]{6}$/.test(r.tint||"")?r.tint:"#f0b98f";o.art=ART[r.art]?r.art:"pot";o.src=safeUrl(r.src);o.img=safeUrl(r.img)&&/^https:/.test(r.img)?r.img:null;return o}
-function pic(r){const im=rimg(r);return im?`<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="mono" aria-hidden="true">${esc(String(r.t||"?").trim().charAt(0))}</span>`}
+const ARTC=new Map();
+function artUrl(r){const k=r.id+"|"+r.t;if(!ARTC.has(k)){let v="";try{v=window.WART&&WART.recipeScene?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(WART.recipeScene(r)):""}catch(e){}ARTC.set(k,v)}return ARTC.get(k)}
+function picFail(el){const r=R.find(x=>x.id===el.dataset.rid);const u=r&&artUrl(r);el.onerror=null;if(u){el.src=u;el.classList.add("ill")}else el.remove()}
+function pic(r){const im=rimg(r);if(!im){const u=artUrl(r);if(u)return `<img class="ill" src="${u}" alt="" draggable="false">`}return im?`<img src="${esc(im)}" data-rid="${esc(r.id)}" onerror="picFail(this)" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="mono" aria-hidden="true">${esc(String(r.t||"?").trim().charAt(0))}</span>`}
 function card(r){const b=[r.freeze?"Einfrierbar":"",r.box==="ja"||r.box==="kalt ja"?"Brotzeit":"",r.imported?"Importiert":""].filter(Boolean);
-return `<a class="card bcard${rimg(r)?" hasimg":""}" href="#r-${esc(r.id)}"><div class="bpic">${pic(r)}</div><h3>${esc(r.t)}</h3><span class="bsub">${r.min} Min${b.length?" · "+esc(b.join(" · ")):""}</span></a>`}
+return `<a class="card bcard hasimg" href="#r-${esc(r.id)}"><div class="bpic">${pic(r)}</div><h3>${esc(r.t)}</h3><span class="bsub">${r.min} Min${b.length?" · "+esc(b.join(" · ")):""}</span></a>`}
 function featured(){const d=new Date(),NX=nextMeal(),SL={mittag:"Mittag",abend:"Abend",brotzeit:"Brotzeit"};const pn=(typeof plan==="object"&&plan&&plan[NX.k])||{};const en=pn[NX.s];const rn=en&&en.r&&R.find(x=>x.id===en.r);if(rn)return [rn,"Als Nächstes · "+SL[NX.s]];
 const k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};for(const [s,l] of [["abend","Heute Abend"],["mittag","Heute Mittag"],["brotzeit","Brotzeit heute"]]){const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);if(r)return [r,l]}
 const pool=R.filter(r=>r.cat==="Hauptgericht");const list=pool.length?pool:R;if(!list.length)return [null,""];
@@ -675,7 +686,7 @@ const row=(h,l)=>l.length?`<section class="rsec"><div class="rowh"><h2 class="ca
 const cats=[...CATS,...new Set(list.map(r=>r.cat).filter(c=>!CATS.includes(c)))];
 el.innerHTML=row("Neu von euch",neu)+cats.map(c=>row(c,list.filter(r=>r.cat===c))).join("")}
 function detail(r){const f=por(r)/r.base;
-app.innerHTML=`<div class="dhero${rimg(r)?" hasimg":""}" style="--tint:${r.tint}"><div class="dpic">${pic(r)}</div><div class="dgrad"></div>
+app.innerHTML=`<div class="dhero hasimg" style="--tint:${r.tint}"><div class="dpic">${pic(r)}</div><div class="dgrad"></div>
 <div class="dbar"><a class="rb" href="#" aria-label="Zurück zu den Rezepten"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><button class="btn glass" id="wake" hidden>Bildschirm anlassen</button></div>
 <div class="head dtitle wrap"><span class="kick">${esc(r.cat)}</span><h1>${esc(r.t)}</h1><div class="dmeta"><span>${r.min} Min</span><span>${r.freeze?"Einfrierbar":"Frisch essen"}</span><span>Brotzeitbox: ${esc(r.box||"nein")}</span></div></div></div>
 <div class="dbody"><div class="wrap"><p class="dlead">${esc(r.lead)}</p>
@@ -747,7 +758,8 @@ tasche:'<path d="M10 16h20l-2 17H12z" fill="#2f7a4a"/><path d="M15 16c0-6 10-6 1
 const IKW={apfel:"apfel äpfel apfelmus",banane:"banane bananen",zitrone:"zitrone zitronen limette limetten orange orangen mandarine clementine",beeren:"beere beeren erdbeeren himbeeren heidelbeeren trauben cranberrys preiselbeeren",karotte:"karotte karotten möhre möhren",tomate:"tomate tomaten",zwiebel:"zwiebel zwiebeln schalotte",knoblauch:"knoblauch knoblauchzehen ingwer",brokkoli:"brokkoli blumenkohl",blatt:"salat spinat kohl lauch basilikum zuckerschoten erbsen",gurke:"gurke zucchini aubergine",kartoffel:"kartoffel kartoffeln süßkartoffel",paprika:"paprika",pilz:"pilze champignons",kraeuter:"kräuter petersilie schnittlauch koriander",milch:"milch buttermilch kefir",joghurt:"joghurt naturjoghurt quark skyr schmand sahne",kaese:"käse mozzarella feta frischkäse ricotta parmesan",butter:"butter ghee",ei:"ei eier",fleisch:"fleisch hack hackfleisch rind steak schwein schnitzel",haehnchen:"hähnchen hühnchen huhn pute hähnchenschenkel",wurst:"wurst salami schinken speck würstchen hackbällchen",fisch:"fisch lachs garnelen thunfisch",nudeln:"nudeln reisnudeln reisbandnudeln bandnudeln spaghetti",reis:"reis basmatireis",mehl:"mehl reismehl panko paniermehl semmelbrösel backpulver hefe",zucker:"zucker puderzucker",brot:"brot brötchen semmel semmeln toast",oel:"öl olivenöl sesamöl essig",sauce:"tamari sojasauce sauce pizzasauce passierte_tomaten tomatenmark senf dijon-senf worcestershiresauce ketchup brühe rinderbrühe",gewuerz:"gewürz pfeffer salz paprikapulver knoblauchpulver zwiebelpulver kurkuma kreuzkümmel garam_masala chilipulver piment muskat muskatnuss curry",dose:"dose bohnen kichererbsen linsen mais",nuss:"nüsse pistazien mandeln erdnussbutter rosinen",schoko:"schokolade schokodrops kakao",popcorn:"popcorn popcornmais",honig:"honig ahornsirup marmelade",klopapier:"klopapier toilettenpapier küchenrolle taschentücher",tube:"zahnpasta creme sonnencreme",flasche:"bartfarbe haarfarbe shampoo duschgel seife spülmittel spüli waschmittel deo",windel:"windeln feuchttücher"};
 const IDICT=[];for(const k in IKW)IKW[k].split(" ").forEach(w=>IDICT.push([w.replace(/_/g," "),k]));
 function ikey(name){const n=norm(name);let best=null,len=0;for(const [w,k] of IDICT){const hit=w.length>3?n.includes(w):new RegExp("(^|[^a-zäöüß])"+w+"([^a-zäöüß]|$)").test(n);if(hit&&w.length>len){best=k;len=w.length}}return best||"tasche"}
-function icon(name){const g=IC[ikey(name)]||"";const m=g.match(/#[0-9a-fA-F]{6}/);return `<span class="ico" aria-hidden="true"${m?` style="--tile:color-mix(in srgb,${m[0]} 17%,var(--surface))"`:""}><svg viewBox="3 3 34 34"><g filter="url(#gl)">${g}</g></svg></span>`}
+const ICC=new Map();const IKM={fisch:"lachs"};
+function icon(name){const k0=ikey(name),k=IKM[k0]||k0;if(!ICC.has(k)){let v="";try{v=window.WART&&WART.M[k]?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(WART.iconSvg(k)):""}catch(e){}ICC.set(k,v)}const u=ICC.get(k);if(u)return `<span class="ico ico2" aria-hidden="true"><img src="${u}" alt=""></span>`;const g=IC[k0]||"";return `<span class="ico" aria-hidden="true"><svg viewBox="3 3 34 34"><g filter="url(#gl)">${g}</g></svg></span>`}
 const PR={dringend:"Dringend",angebot:"Angebot",passt:"Wenn's passt"};
 const FRESH="apfel banane zitrone beeren karotte tomate zwiebel knoblauch brokkoli blatt gurke kartoffel paprika pilz kraeuter".split(" ");
 function opts(name){const k=ikey(name);
@@ -1149,7 +1161,7 @@ return `<section class="today wrap"><span class="tk">${nm?"Geplant für "+when:"
 <p class="dhint">Wischen: links für den nächsten Vorschlag, rechts zum Übernehmen. Tippen öffnet das Rezept.</p></section>`}
 function deckCards(){const D=DECK;if(!D||!D.ids.length)return '<div class="dempty">Noch keine Vorschläge</div>';const n=D.ids.length;const at=k=>R.find(r=>r.id===D.ids[(D.i+k)%n]);
 return (n>1?[1,0]:[0]).map(k=>{const r=at(k);if(!r)return "";const m=rm(r);const tg=[r.min+" Min",m.f&&m.f.vegetarisch?"vegetarisch":"",m.f&&m.f.kind?"kindertauglich":"",r.freeze?"einfrierbar":""].filter(Boolean).slice(0,3).join(" · ");
-return `<article class="dcard ${k?"back":"top"}${rimg(r)?" hasimg":""}" data-did="${esc(r.id)}" aria-label="${esc(r.t)}"><div class="dpicw">${pic(r)}</div><div class="dtxt"><h3>${esc(r.t)}</h3><span>${esc(tg)}</span></div><b class="stamp sl">Weiter</b><b class="stamp sr">Nehmen</b></article>`}).join("")}
+return `<article class="dcard ${k?"back":"top"} hasimg" data-did="${esc(r.id)}" aria-label="${esc(r.t)}"><div class="dpicw">${pic(r)}</div><div class="dtxt"><h3>${esc(r.t)}</h3><span>${esc(tg)}</span></div><b class="stamp sl">Weiter</b><b class="stamp sr">Nehmen</b></article>`}).join("")}
 function deckNext(dir){const D=DECK;if(!D||!D.ids.length)return;const top=document.querySelector(".dcard.top");
 if(top){top.style.transition="transform .26s ease,opacity .26s ease";top.style.transform=`translateX(${dir*120}%) rotate(${dir*12}deg)`;top.style.opacity="0"}
 setTimeout(()=>{D.i=(D.i+1)%D.ids.length;const el=document.getElementById("deck");if(el)el.innerHTML=deckCards()},230)}
