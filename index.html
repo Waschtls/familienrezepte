@@ -618,13 +618,19 @@ body.cooking .toast{z-index:45;bottom:calc(env(safe-area-inset-bottom,0px) + 96p
 .ckbar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(4vw,14px) 6px}
 .ckt{display:flex;flex-direction:column;min-width:0}.ckt b{font:700 15px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ckt span{font:600 12.5px var(--fb);color:var(--muted)}
 .ckprog{display:flex;gap:4px;padding:4px max(4vw,14px) 8px}.ckprog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}.ckprog i.d{background:var(--green)}.ckprog i.c{background:var(--accent)}
-.cktrack{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none;overscroll-behavior-x:contain}
+.cktrack{flex:1;min-height:0;position:relative;outline:none;perspective:2200px;perspective-origin:0 50%;margin:0 max(2vw,8px) 0 0}
 .cktrack::-webkit-scrollbar{display:none}
-.ckp{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:0 max(4vw,14px) 16px;box-sizing:border-box}
+.ckp{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px max(4vw,16px) 10px max(5vw,22px);box-sizing:border-box;touch-action:pan-y;
+background:linear-gradient(90deg,rgba(80,50,20,.16),rgba(80,50,20,0) 22px),light-dark(#fcf8ef,#1d211e);border-radius:0 14px 14px 0;box-shadow:4px 0 0 -1px light-dark(#efe7d6,#2a2f2b),7px 0 0 -2px light-dark(#e6dcc6,#262a27),0 6px 18px rgba(0,0,0,.10);
+transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .75s cubic-bezier(.35,.75,.25,1);will-change:transform}
+.ckp::after{content:"";position:sticky;display:block;left:0;right:0;bottom:0;height:0}
+.ckp.turned{transform:rotateY(-180deg)}
+.ckp::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,var(--sh,0)));z-index:5;border-radius:inherit}
+.ckfoot{text-align:center;font:italic 400 13px var(--fd);color:var(--muted);padding:18px 0 4px}
 .ckimg{border-radius:22px;overflow:hidden;background:#faf5ea;border:1px solid var(--line);aspect-ratio:380/256;max-height:42vh;margin:0 auto;max-width:640px}
 .ckimg img{width:100%;height:100%;object-fit:cover;display:block}
 .ckimg.anim img{object-fit:contain}
-.ckp .ckimg{opacity:.4;transform:scale(.96);transition:opacity .45s ease,transform .45s ease}.ckp.on .ckimg{opacity:1;transform:none}
+
 .cktx{max-width:640px;margin:14px auto 0}
 .ckk{display:block;font:700 11.5px var(--fb);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .cks{font:500 clamp(20px,5.4vw,26px)/1.42 var(--fb);margin:8px 0 12px;color:var(--ink);text-wrap:pretty}
@@ -649,8 +655,8 @@ body.cooking .toast{z-index:45;bottom:calc(env(safe-area-inset-bottom,0px) + 96p
 .tmp .x{color:#fff;background:rgba(255,255,255,.15);border-radius:50%;width:34px;height:34px}
 .tmp.ring{background:#c8372d;animation:ring .8s ease-in-out infinite alternate}@keyframes ring{to{transform:scale(1.03)}}
 .ckend .btn{margin-top:8px}
-@media(min-width:900px){.ckp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;padding-top:10px}.ckimg{max-height:none}.cktx{margin-top:0}}
-@media(prefers-reduced-motion:reduce){.ckp .ckimg{transition:none;opacity:1;transform:none}}
+@media(min-width:900px){.ckp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;align-content:start;padding-top:18px}.ckp .ckfoot{grid-column:1/-1}.ckimg{max-height:none}.cktx{margin-top:0}}
+@media(prefers-reduced-motion:reduce){.ckp{transition:none}}
 
 textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;font:inherit;display:block;width:100%;box-sizing:border-box}
 .ortf{flex-wrap:wrap}.ortf .fi{flex:1 1 100%}.ortf .btn{flex:1;justify-content:center}.ortf .geo{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ortf .geo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -676,7 +682,7 @@ textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;fo
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="art.js"></script>
+<script src="art.js?v=23"></script>
 <script>
 {
 const R=[];
@@ -1258,7 +1264,7 @@ function ckTime(t){const m=String(t).match(/(\d+(?:,\d+)?)\s*(?:[–-]\s*(\d+(?:
 const CKSC=new Map();function ckScene(t){if(!CKSC.has(t)){let v="";try{const svg=window.WART&&WART.cookScene?WART.cookScene(t):"";v=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):""}catch(e){}CKSC.set(t,v)}return CKSC.get(t)}
 const CKL={schneiden:"Schneiden",ruehren:"Rühren",koecheln:"Köcheln",braten:"Braten",backen:"Backen",schlagen:"Verrühren",kneten:"Teig",ruhen:"Ruhen lassen",abgiessen:"Abgießen",wuerzen:"Abschmecken"};
 function cook(r){const f=por(r)/r.base,steps=r.s,n=steps.length;document.body.classList.add("cooking");
-const page=(inner,cls="")=>`<section class="ckp ${cls}">${inner}</section>`;
+let PG=0;const page=(inner,cls="")=>`<section class="ckp ${cls}" data-pg="${PG}">${inner}<div class="ckfoot">— ${++PG} —</div></section>`;
 const prep=page(`<div class="ckimg"><img src="${esc(rimg(r)||artUrl(r))}" alt="" draggable="false" data-rid="${esc(r.id)}" onerror="picFail(this)"></div><div class="cktx"><span class="ckk">Bereitlegen · ${por(r)} ${esc(r.unit)}</span><h2>Alles da?</h2><p class="meta">Hak ab, was schon auf der Arbeitsfläche steht.</p>
 ${r.g.map(([h,its])=>`${r.g.length>1?`<div class="grp">${esc(h)}</div>`:""}<ul class="ckin">${its.map(([a,u,nm])=>`<li><label><input type="checkbox" data-k="chk" data-id="${esc(r.id+"|"+nm)}" ${st.chk[r.id+"|"+nm]?"checked":""}>${icon(nm)}<b>${a==null?"":esc(fmt(a*f,u))}</b><span>${esc(nm)}</span></label></li>`).join("")}</ul>`).join("")}
 ${r.c.length?`<div class="warn"><h3>Zöliakie-Check</h3><ul>${r.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</div>`,"prep");
@@ -1269,19 +1275,30 @@ ${tm?`<button class="btn cktimer" data-tm="${tm.mins}" data-tl="${esc(r.t+": Sch
 const done=page(`<div class="ckimg"><img src="${esc(rimg(r)||artUrl(r))}" alt="" draggable="false" data-rid="${esc(r.id)}" onerror="picFail(this)"></div><div class="cktx ckend"><span class="ckk">Geschafft</span><h2>Guten Appetit!</h2><p class="meta">${esc(r.t)} ist fertig.${r.p&&r.p.length?" "+esc(r.p[0]):""}</p><a class="btn pri" href="#r-${esc(r.id)}">Zurück zum Rezept</a></div>`,"done");
 app.innerHTML=`<div class="ck"><div class="ckbar"><a class="rb small" href="#r-${esc(r.id)}" aria-label="Kochmodus beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></a><div class="ckt"><b>${esc(r.t)}</b><span id="ckn"></span></div></div>
 <div class="ckprog" aria-hidden="true">${Array.from({length:n+2},(_,i)=>`<i data-pi="${i}"></i>`).join("")}</div>
-<div class="cktrack" id="ckt" tabindex="0" aria-label="Kochschritte, nach links oder rechts wischen">${prep}${sp}${done}</div>
+<div class="cktrack book" id="ckt" tabindex="0" aria-label="Kochbuch: zum Umblättern nach links wischen, zurück nach rechts">${prep}${sp}${done}</div>
 <div class="cknav"><button class="btn" id="ckprev">Zurück</button><button class="btn pri" id="cknext">Weiter</button></div><div class="cktms" id="cktms"></div></div>`;
-CK={r,i:-1,n:n+2};const tr=document.getElementById("ckt");let to=null;
-tr.addEventListener("scroll",()=>{clearTimeout(to);to=setTimeout(ckSync,60)},{passive:true});
-const start=Math.max(0,Math.min(n+1,+(st.ckpos&&st.ckpos[r.id])||0));requestAnimationFrame(()=>{tr.scrollLeft=start*tr.clientWidth;ckSync()});
+CK={r,i:-1,n:n+2};const start=Math.max(0,Math.min(n+1,+(st.ckpos&&st.ckpos[r.id])||0));ckShow(start,true);
 wakeOn();tmRender()}
-function ckSync(){if(!CK)return;const tr=document.getElementById("ckt");if(!tr)return;const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(i===CK.i)return;
+/* Buch: Seiten liegen übereinander, umgeblätterte Seiten drehen sich um den linken Rand weg */
+function ckShow(i,instant){const tr=document.getElementById("ckt");if(!tr||!CK)return;const ps=[...tr.children];
+ps.forEach((c,k)=>{c.style.zIndex=String(1000-k);c.style.transition=instant?"none":"";c.style.transform="";c.style.removeProperty("--sh");c.classList.toggle("turned",k<i);c.setAttribute("aria-hidden",k===i?"false":"true");if(k!==i)c.inert=true;else c.inert=false});
+if(instant)requestAnimationFrame(()=>ps.forEach(c=>c.style.transition=""));ckSync(i)}
+function ckSync(i){if(!CK)return;const tr=document.getElementById("ckt");if(!tr)return;if(i===CK.i)return;
 if(CK.i>0&&i>CK.i){for(let k=CK.i;k<i;k++)if(k>=1&&k<=CK.n-2)st.done[CK.r.id+"|"+(k-1)]=true}
 CK.i=i;st.ckpos=st.ckpos||{};st.ckpos[CK.r.id]=i===CK.n-1?0:i;save();
 [...tr.children].forEach((c,k)=>c.classList.toggle("on",k===i));document.querySelectorAll(".ckprog i").forEach((b,k)=>b.className=k<i?"d":k===i?"c":"");
 const nn=document.getElementById("ckn");if(nn)nn.textContent=i===0?"Bereitlegen":i===CK.n-1?"Fertig":`Schritt ${i} von ${CK.n-2}`;
 const pv=document.getElementById("ckprev"),nx=document.getElementById("cknext");if(pv)pv.disabled=i===0;if(nx){nx.textContent=i===0?"Los geht’s":i===CK.n-2?"Fertig":"Weiter";nx.hidden=i===CK.n-1}}
-function ckGo(d){const tr=document.getElementById("ckt");if(!tr||!CK)return;const i=Math.max(0,Math.min(CK.n-1,CK.i+d));try{tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){tr.scrollLeft=i*tr.clientWidth}}
+function ckGo(d){if(!CK)return;const i=Math.max(0,Math.min(CK.n-1,CK.i+d));if(i!==CK.i)ckShow(i)}
+let PT=null;
+app.addEventListener("pointerdown",e=>{if(!CK||e.button>0)return;const tr=e.target.closest("#ckt");if(!tr||e.target.closest("input,button,a,label"))return;PT={x:e.clientX,y:e.clientY,id:e.pointerId,ax:null,w:tr.clientWidth,pg:null,ang:0}});
+addEventListener("pointermove",e=>{const d=PT;if(!d||e.pointerId!==d.id||!CK)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+if(d.ax===null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;d.ax=Math.abs(dx)>Math.abs(dy)?"x":"y";if(d.ax==="y"){PT=null;return}
+const tr=document.getElementById("ckt");const ps=tr?[...tr.children]:[];d.dir=dx<0?1:-1;d.pg=d.dir>0?ps[CK.i]:ps[CK.i-1];if(!d.pg||(d.dir>0&&CK.i>=CK.n-1)){PT=null;return}d.pg.style.transition="none";d.pg.inert=false;try{e.target.setPointerCapture&&e.target.setPointerCapture(d.id)}catch(x){}}
+const t=Math.max(0,Math.min(1,(d.dir>0?-dx:dx)/(d.w*0.85)));d.ang=d.dir>0?-180*t:-180*(1-t);d.pg.style.transform=`rotateY(${d.ang}deg)`;d.pg.style.setProperty("--sh",String(Math.sin(Math.PI*t)*0.45))},{passive:true});
+addEventListener("pointerup",e=>{const d=PT;PT=null;if(!d||!d.pg||e.pointerId!==d.id||!CK)return;d.pg.style.transition="";const far=d.dir>0?d.ang<-55:d.ang>-125;
+if(far)ckShow(CK.i+d.dir);else{d.pg.style.transform="";d.pg.style.removeProperty("--sh");ckShow(CK.i,false)}});
+addEventListener("pointercancel",()=>{if(PT&&PT.pg){PT.pg.style.transition="";PT.pg.style.transform="";PT.pg.style.removeProperty("--sh")}PT=null});
 function cookEnd(){if(!CK&&!document.body.classList.contains("cooking"))return;CK=null;document.body.classList.remove("cooking");wakeOff()}
 let ckLock=null;async function wakeOn(){try{if("wakeLock" in navigator&&!ckLock){ckLock=await navigator.wakeLock.request("screen");ckLock.addEventListener("release",()=>{ckLock=null})}}catch(e){}}
 function wakeOff(){try{if(ckLock)ckLock.release()}catch(e){}ckLock=null}
