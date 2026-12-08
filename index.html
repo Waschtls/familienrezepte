@@ -511,6 +511,53 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .wbar b{flex:1;min-width:0;font:600 15px var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wframe{flex:1;width:100%;border:0;background:#fff}
 .tab a{font-size:11px}
+/* SET v1 – Einstellungen und Helfer */
+#gear{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(5vw,16px,env(safe-area-inset-right,0px));width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--ink);background:var(--panel);text-decoration:none}
+#gear svg{width:21px;height:21px}
+#gear:active{opacity:.7}
+.tab a[hidden]{display:none!important}
+.no-einkauf #add,.no-einkauf #wkshop,.no-einkauf .plus,.no-einkauf .oadd,.no-woche #toplan{display:none!important}
+.sethead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.sethead h1{margin:0}
+.set h2.osec{margin-top:30px}
+.sgh{font:700 12px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.srow{display:flex;align-items:center;gap:14px;padding:13px 14px;border-top:1px solid var(--line);cursor:pointer}
+.srow:first-child{border-top:0}.srow.plain{border:0;padding:16px 0 6px}
+.srow span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srow b{font:600 15px/1.3 var(--fb)}.srow small{font:500 12.5px/1.35 var(--fb);color:var(--muted)}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.set .seg{max-width:420px}.set .seg:not(.seg1){grid-template-columns:repeat(3,1fr)}
+.htile{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:16px;border-radius:16px;background:var(--brand);color:#fff;text-decoration:none}
+.htile span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.htile small{font:700 11px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.htile b{font:700 18px/1.25 var(--fd)}.htile i{font:500 13px/1.35 var(--fb);font-style:normal;opacity:.85}.htile em{font-style:normal;font-size:26px;opacity:.8}
+.hcard{margin-top:16px;padding:18px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.hcard h3{font-size:22px;margin:4px 0 6px}.hcard p{margin:0 0 6px;color:var(--muted)}
+.hk{font:700 11px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.seg.seg1{grid-template-columns:1fr;margin-top:6px}
+#hlpf .btn.pri{margin-top:14px}
+/* öffentliche Karte */
+#gate.pubmode{padding:calc(env(safe-area-inset-top,0px) + 12px) max(5vw,16px) 40px}
+.pub{max-width:680px;margin:0 auto;color:var(--ink)}
+.pubbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.pubbar span{flex:1}
+#gate .pub .btn{width:auto;margin:0}
+.pkick{font:700 12px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+#gate .pub h1{font:700 clamp(30px,8vw,44px)/1.1 var(--fd);margin:8px 0 12px;letter-spacing:-.01em}
+#gate .pub p{color:var(--ink);margin:0 0 8px}
+.plead{font-size:17px;line-height:1.55}.pan{font-weight:700}
+.pgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:620px){.pgrid{grid-template-columns:1fr 1fr}}
+.pbox{border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;margin-top:12px;background:var(--surface);break-inside:avoid}
+.pbox h2{font:700 17px/1.3 var(--fb);margin:0 0 8px}
+.pbox ul{margin:0;padding-left:18px}.pbox li{margin:0 0 6px;line-height:1.45}
+.pno{border-left:5px solid #c0392b}.pok{border-left:5px solid #2e7d4f}.pextra{border-left:5px solid var(--gold)}
+.pcall{background:var(--panel)}.ptel{font:700 22px var(--fb);color:var(--green);text-decoration:none}
+.pthanks{font:700 18px var(--fd);margin-top:20px!important}
+.pfoot{font-size:13px;color:var(--muted)!important;margin-top:26px!important;border-top:1px solid var(--line);padding-top:12px}
+@media print{body>*:not(#gate){display:none!important}#gate{position:static!important;padding:0!important;overflow:visible!important}.pubbar{display:none!important}.pbox{background:#fff}#gate .pub h1{font-size:30px}}
+
 </style>
 </head>
 <body>
@@ -518,6 +565,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="gate" hidden></div>
 <main id="app"><div class="wrap top"><h1>Unsere Rezepte</h1><p>Glutenfrei für die ganze Familie</p></div></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gl" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/><feSpecularLighting in="b" surfaceScale="2.2" specularConstant=".75" specularExponent="22" lighting-color="#ffffff" result="s"><fePointLight x="6" y="-14" z="34"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".75" result="lit"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="sb"/><feOffset in="sb" dy="1.6" result="so"/><feFlood flood-color="#3a2408" flood-opacity=".25"/><feComposite in2="so" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="lit"/></feMerge></filter></defs></svg><nav class="tab" aria-label="Bereiche"><a href="#" id="t1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-1.1 5.5-1 8 .9 2.5-1.9 5.4-2 8-.9v13c-2.6-1.1-5.5-1-8 .9-2.5-1.9-5.4-2-8-.9z"/><path d="M12 6.5v13.4"/></svg><span>Rezepte</span></a><a href="#woche" id="t3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10.2h17M8.2 3v4M15.8 3v4"/><path d="M8.5 14.6h2.2M13.3 14.6h2.2M8.5 17.4h2.2"/></svg><span>Woche</span></a><a href="#angebote" id="t4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.2V4.8c0-.7.6-1.3 1.3-1.3h7.4l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8.2" cy="8.2" r="1.6"/></svg><span>Angebote</span></a><a href="#wissen" id="t5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>Wissen</span></a><a href="#einkauf" id="t2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 9.2h16.4l-1.7 9.3a2.2 2.2 0 0 1-2.2 1.8H7.7a2.2 2.2 0 0 1-2.2-1.8z"/><path d="M8.6 9.2 11 3.8M15.4 9.2 13 3.8"/><path d="M9.6 13.2v3.4M14.4 13.2v3.4"/></svg><span>Einkauf</span></a></nav>
+<a id="gear" href="#einstellungen" aria-label="Einstellungen" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></a>
 <div class="toast" id="toast" hidden></div>
 <div id="sheet" hidden></div>
 
@@ -577,7 +625,7 @@ function home(){const imp=R.some(r=>r.imported);const FF=imp?[...F,["importiert"
 const now=new Date();const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 app.innerHTML=`<header class="whead wrap"><div class="wm" role="img" aria-label="Waschtl’s Schmankerl"><span class="wm1">WASCHTL’S</span><span class="wm2"></span><span class="wm3">SCHMANKERL</span></div>${IMPORT_ON&&sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}
 <div class="wdate"><span>${WD[now.getDay()]}, ${now.getDate()}. ${MON[now.getMonth()]}</span><span>${hello()}</span></div></header>
-${cover()}<div class="wrap">${tstrip()}
+${on("idee")?cover():""}<div class="wrap">${on("heute")&&on("woche")?tstrip():""}
 <input id="q" class="fi search" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen">
 <div class="chips">${FF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join("")}</div><div id="grid"></div></div>`;grid()}
 function grid(){const el=document.getElementById("grid");if(!el)return;const q=norm(st.q||"");
@@ -713,6 +761,93 @@ const arr=parts.map((x,i)=>{const auto=classify(x);const s=store||auto;if(store&
 const CFG=window.APP_CONFIG||{};
 let sb=null,HH=LS("rz-hh")||null,cloudDb=null;
 const gate=document.getElementById("gate");
+/* SET v1 – Einstellungen, Anzeige-Schalter, Betreuer-Karte, Gastgeber-Kit */
+const SHOW_DEF={woche:true,angebote:true,wissen:true,einkauf:true,helfer:true,idee:true,heute:true};
+let SHOW=Object.assign({},SHOW_DEF,LS("rz-show")||{});
+const on=k=>SHOW[k]!==false;
+function applyShow(){[["t3","woche"],["t4","angebote"],["t5","wissen"],["t2","einkauf"]].forEach(([t,k])=>{const el=document.getElementById(t);if(el)el.hidden=!on(k)});
+["einkauf","woche"].forEach(k=>document.body.classList.toggle("no-"+k,!on(k)))}
+const SETROWS=[["Reiter unten",[["woche","Wochenplan","Planen, wer wann was isst"],["angebote","Angebote und Prospekte","Aldi, dm und Prospekte zum Durchblättern"],["wissen","Wissen","Alle Artikel von waschtls-schmankerl.de"],["einkauf","Einkaufsliste","Gemeinsame Liste, nach Läden sortiert"]]],
+["Startseite",[["idee","Idee für heute","Großes Rezept oben, passend zur nächsten Mahlzeit"],["heute","Heute-Leiste","Mittag, Abend und Brotzeit aus dem Wochenplan"]]],
+["Helfer",[["helfer","Betreuer-Karte und Gastgeber-Kit","Für Oma, Kita und Eltern, bei denen euer Kind zu Gast ist"]]]];
+function settings(){const sw=(k,l,d)=>`<label class="srow"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" class="sw" role="switch" data-show="${k}" ${on(k)?"checked":""} aria-label="${esc(l)} anzeigen"></label>`;
+app.innerHTML=`<div class="wrap top set"><div class="sethead"><a class="rb small" href="#" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Einstellungen</h1></div>
+<h2 class="osec">Anzeigen</h2><p class="meta">Blende aus, was du nicht brauchst. Gilt für dieses Gerät, die anderen im Haushalt behalten ihre Auswahl.</p>
+${SETROWS.map(([h,rows])=>`<h3 class="sgh">${h}</h3><div class="wlist">${rows.map(r=>sw(...r)).join("")}</div>`).join("")}
+<h2 class="osec">Darstellung</h2><div class="seg" role="radiogroup" aria-label="Darstellung">${[["hell","Hell"],["dunkel","Dunkel"],["auto","Wie Gerät"]].map(([k,l])=>`<button role="radio" data-theme-set="${k}" aria-selected="${themeGet()===k}" aria-checked="${themeGet()===k}">${l}</button>`).join("")}</div>
+${on("helfer")?`<h2 class="osec">Zum Weitergeben</h2><a class="htile" href="#helfer"><span><b>Betreuer-Karte und Gastgeber-Kit</b><i>Angaben eintragen und per WhatsApp teilen</i></span><em aria-hidden="true">›</em></a>`:""}
+${on("woche")?`<h2 class="osec">Familie und Gäste</h2><form id="famf" class="fam"><label class="lab" for="famin">Familie (wird beim Planen standardmäßig ausgewählt)</label><input id="famin" class="fi" value="${esc(fam.join(", "))}"><label class="lab" for="guestin">Gäste, in Klammern die Personenzahl für die Portionen</label><input id="guestin" class="fi" value="${esc(guests.join(", "))}"><button class="btn">Speichern</button></form>`:""}
+${on("angebote")?`<h2 class="osec">Ort für Prospekte</h2><form id="ortf" class="ortf"><input id="orti" class="fi" value="${esc(ortGet())}" aria-label="Ort für Prospekte" autocomplete="address-level2"><button class="btn pri">Speichern</button></form>`:""}
+${sb&&HH?`<h2 class="osec">Haushalt und Teilen</h2>${hhBox()}`:""}
+<h2 class="osec">Über die App</h2><p class="meta">Waschtl’s Schmankerl – glutenfreie Familienküche aus Augsburg. Rezepte und Wissen von <a href="${SITE}" target="_blank" rel="noopener">waschtls-schmankerl.de</a>. Angebote über PrijsProfeet und dm, Prospekte über kaufDA.</p></div>`}
+app.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.show)return;SHOW[t.dataset.show]=t.checked;SS("rz-show",SHOW);applyShow();toast(t.checked?"Wird angezeigt":"Ausgeblendet");if(t.dataset.show==="helfer")settings()});
+
+/* Angaben für Karte und Kit: bleiben auf dem Gerät und stehen nur im geteilten Link (nach dem #, das geht an keinen Server) */
+const HLP_DEF={n:"",kn:"",tel:"",x:"",hafer:false,mit:"kuchen",an:""};
+let HLP=Object.assign({},HLP_DEF,LS("rz-helfer")||{});
+const clip=(v,n)=>String(v==null?"":v).replace(/[\u0000-\u001f]/g," ").trim().slice(0,n);
+function hlpClean(o){o=o||{};return {n:clip(o.n,30),kn:clip(o.kn,40),tel:clip(o.tel,30).replace(/[^0-9+ ()\/-]/g,""),x:clip(o.x,200),hafer:o.hafer===true,mit:["alles","kuchen","nichts"].includes(o.mit)?o.mit:"kuchen",an:clip(o.an,80)}}
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=t=>{try{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e){return null}};
+const hlpLink=kind=>location.origin+location.pathname+"#"+kind+"="+b64e(hlpClean(HLP));
+function helfer(){const d=HLP;const nm=d.n||"euer Kind";
+app.innerHTML=`<div class="wrap top set"><div class="sethead"><a class="rb small" href="${on("wissen")?"#wissen":"#"}" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Zum Weitergeben</h1></div>
+<p class="meta">Zwei Seiten für alle, die ${esc(nm)} betreuen oder einladen. Wer den Link bekommt, braucht weder App noch Konto.</p>
+<form id="hlpf" class="fam"><h3>Eure Angaben</h3>
+<label class="lab" for="h-n">Vorname des Kindes</label><input id="h-n" class="fi" maxlength="30" value="${esc(d.n)}" placeholder="z. B. Matteo" autocomplete="off">
+<label class="lab" for="h-kn">Ansprechpartner</label><input id="h-kn" class="fi" maxlength="40" value="${esc(d.kn)}" placeholder="z. B. Mama Ali" autocomplete="off">
+<label class="lab" for="h-tel">Telefon</label><input id="h-tel" class="fi" type="tel" maxlength="30" value="${esc(d.tel)}" placeholder="z. B. 0171 1234567" autocomplete="off">
+<label class="lab" for="h-x">Außerdem wichtig (optional)</label><input id="h-x" class="fi" maxlength="200" value="${esc(d.x)}" placeholder="z. B. verträgt gerade auch keine Laktose" autocomplete="off">
+<label class="srow plain"><span><b>Glutenfreier Hafer ist erlaubt</b><small>Nur Hafer mit „glutenfrei“ auf der Packung. Aus: kein Hafer.</small></span><input type="checkbox" class="sw" id="h-hafer" ${d.hafer?"checked":""}></label>
+<button class="btn pri">Speichern</button><p class="meta">Die Angaben bleiben auf diesem Gerät. Sie stehen nur im Link, den du verschickst, und werden nirgends gespeichert.</p></form>
+<section class="hcard"><span class="hk">Für Oma, Kita, Babysitter</span><h3>Betreuer-Karte</h3><p>Was ${esc(nm)} essen darf und was nicht, worauf es in der Küche ankommt und was zu tun ist, wenn doch etwas passiert. Zum Teilen oder Ausdrucken.</p>
+<div class="hbtns"><button class="btn pri" data-hshare="k">Link teilen</button><a class="btn" href="#k=${b64e(hlpClean(HLP))}">Ansehen</a></div></section>
+<section class="hcard"><span class="hk">Für Eltern, bei denen ${esc(nm)} zu Gast ist</span><h3>Gastgeber-Kit</h3><p>Für Kindergeburtstag oder Übernachtung: was ihr mitbringt, was Gastgeber ohne Spezialeinkauf anbieten können, Buffet und Basteln.</p>
+<label class="lab" for="h-an">Anlass (optional)</label><input id="h-an" class="fi" maxlength="80" value="${esc(d.an)}" placeholder="z. B. Geburtstag bei Lena am Samstag" autocomplete="off" form="hlpf">
+<div class="lab">Essen</div><div class="seg seg1" role="radiogroup" aria-label="Was bringt ihr mit?">${[["alles","Wir bringen alles mit"],["kuchen","Wir bringen Kuchen und Süßes"],["nichts","Gastgeber kocht"]].map(([k,l])=>`<button type="button" role="radio" data-mit="${k}" aria-selected="${d.mit===k}" aria-checked="${d.mit===k}">${l}</button>`).join("")}</div>
+<div class="hbtns"><button class="btn pri" data-hshare="g">Link teilen</button><a class="btn" href="#g=${b64e(hlpClean(HLP))}">Ansehen</a></div></section></div>`}
+function hlpRead(){const g=id=>{const el=document.getElementById(id);return el?el.value:""};const h=document.getElementById("h-hafer");HLP=hlpClean(Object.assign({},HLP,{n:g("h-n"),kn:g("h-kn"),tel:g("h-tel"),x:g("h-x"),an:g("h-an"),hafer:h?h.checked:HLP.hafer}));SS("rz-helfer",HLP)}
+app.addEventListener("submit",e=>{if(e.target.id!=="hlpf")return;e.preventDefault();hlpRead();toast("Gespeichert");helfer()});
+app.addEventListener("click",async e=>{const m=e.target.closest("[data-mit]");if(m){hlpRead();HLP.mit=m.dataset.mit;SS("rz-helfer",HLP);helfer();return}
+const sh=e.target.closest("[data-hshare]");if(!sh)return;hlpRead();const k=sh.dataset.hshare;const url=hlpLink(k);const nm=HLP.n||"unser Kind";
+const text=k==="k"?`Damit ihr wisst, worauf es bei ${nm} ankommt – alles Wichtige zur glutenfreien Ernährung auf einer Seite:`:`Danke für die Einladung! Hier steht kurz, worauf ihr bei ${nm} achten müsst – ohne Stress:`;
+if(navigator.share){try{await navigator.share({title:k==="k"?"Betreuer-Karte":"Gastgeber-Kit",text,url})}catch(x){}return}
+try{await navigator.clipboard.writeText(text+" "+url);toast("Link kopiert – jetzt in WhatsApp einfügen")}catch(x){toast("Kopieren ging nicht")}});
+
+let PUBOPEN=false;
+function pubClose(){PUBOPEN=false;gate.hidden=true;gate.className="";gate.innerHTML=""}
+function pubShow(h){const kind=h.charAt(0);const d=hlpClean(b64d(h.slice(2))||{});PUBOPEN=true;document.getElementById("gear").hidden=true;gate.className="pubmode";gate.hidden=false;
+gate.innerHTML=`<div class="pub">${pubBar()}${kind==="k"?cardK(d):cardG(d)}${pubFoot()}</div>`;gate.scrollTop=0;document.title=(kind==="k"?"Betreuer-Karte":"Gastgeber-Kit")+(d.n?" – "+d.n:"")}
+function pubBar(){return `<div class="pubbar">${PUBSTART?"":`<button class="rb small" id="pubx" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`}<span></span><button class="btn" id="pubprint">Drucken</button></div>`}
+function pubFoot(){return `<p class="pfoot">Erstellt mit <a href="./">Waschtl’s Schmankerl</a>. Inhalte nach den Empfehlungen der Deutschen Zöliakie-Gesellschaft (DZG). Mehr dazu: <a href="${SITE}/wissen/kreuzkontamination" target="_blank" rel="noopener">Kreuzverunreinigung einfach erklärt</a>.</p>`}
+const contact=d=>d.tel||d.kn?`<div class="pbox pcall"><h2>Im Zweifel: lieber nicht geben und kurz anrufen</h2><p><b>${esc(d.kn||"Wir")}</b>${d.tel?`<br><a class="ptel" href="tel:${esc(d.tel.replace(/[^0-9+]/g,""))}">${esc(d.tel)}</a>`:""}</p></div>`:`<div class="pbox pcall"><h2>Im Zweifel: lieber nicht geben und kurz nachfragen</h2></div>`;
+const extra=d=>d.x?`<div class="pbox pextra"><h2>Außerdem wichtig</h2><p>${esc(d.x)}</p></div>`:"";
+const haferTxt=d=>d.hafer?"Hafer nur, wenn „glutenfrei“ auf der Packung steht":"Hafer – auch Haferflocken und Müsli";
+function cardK(d){const N=esc(d.n||"Unser Kind");return `<span class="pkick">Betreuer-Karte · Zöliakie</span><h1>${N} isst glutenfrei</h1>
+<p class="plead">${N} hat Zöliakie. Das ist keine Allergie und keine Diät, sondern eine Autoimmunerkrankung: Gluten schädigt den Dünndarm – schon Krümel, auch wenn man nichts merkt. Die einzige Behandlung ist, Gluten ganz wegzulassen.</p>
+${extra(d)}
+<div class="pgrid"><div class="pbox pno"><h2>Geht nicht</h2><ul><li>Weizen, auch Dinkel, Grünkern, Emmer, Einkorn, Kamut</li><li>Roggen und Gerste, auch Malz</li><li>${haferTxt(d)}</li><li>Also: Brot, Brezen, Semmeln, normale Nudeln, Kuchen, Kekse, Paniertes, Pizza, Weizengrieß, Couscous, Bulgur</li><li>Viele Soßen, Brühen und Fertiggerichte – Packung prüfen</li></ul></div>
+<div class="pbox pok"><h2>Geht</h2><ul><li>Obst, Gemüse, Kartoffeln, Reis, Mais</li><li>Fleisch, Fisch, Eier – ohne Panade und Soße</li><li>Milch, Naturjoghurt, Quark, Käse</li><li>Hirse, Buchweizen, Quinoa – mit „glutenfrei“ auf der Packung</li><li>Alles mit <b>„glutenfrei“</b> oder der <b>durchgestrichenen Ähre</b></li></ul></div></div>
+<div class="pbox"><h2>Krümel sind das Problem</h2><ul><li>Kein gemeinsamer Toaster – Toastertasche oder Pfanne nehmen.</li><li>Eigene Butter und eigenes Glas Aufstrich, immer mit sauberem Messer.</li><li>Glutenfreies zuerst zubereiten, auf sauberem Brett und Teller.</li><li>Glutenfreie Nudeln zuerst oder in einem eigenen Sieb abgießen. Soßen nicht mit Nudelwasser andicken.</li><li>Nichts aus Frittierfett, in dem Paniertes war.</li><li>Nach Brot und Teig Hände waschen, Tisch abwischen.</li></ul></div>
+<div class="pbox"><h2>Spielen und Basteln</h2><ul><li>Knete enthält meist Weizen – lieber nicht.</li><li>Kein Salzteig, kein Backen oder Kaufladen-Spiel mit echtem Mehl.</li></ul></div>
+<div class="pbox"><h2>Wenn doch etwas passiert ist</h2><ul><li><b>Keine Panik:</b> Zöliakie löst keinen allergischen Schock aus.</li><li>Nach einigen Stunden können Bauchweh, Durchfall oder Erbrechen kommen. ${N} bitte sofort zur Toilette lassen, wenn ${N} fragt.</li><li>Gebt uns einfach Bescheid – auch bei auffälliger Müdigkeit oder schlechter Laune.</li></ul></div>
+${contact(d)}`}
+function cardG(d){const N=esc(d.n||"unser Kind");const Nc=esc(d.n||"Unser Kind");
+const food=d.mit==="alles"?`<div class="pbox pok"><h2>Ihr müsst nichts vorbereiten</h2><p>Wir geben ${N} Essen, Kuchen und Süßes mit. Bitte nur darauf achten, dass ${N} nichts anderes vom Tisch oder Buffet nimmt.</p></div>`
+:`<div class="pbox pok"><h2>${d.mit==="kuchen"?"Wir bringen Kuchen und Süßes mit":"Was ihr ohne Spezialeinkauf anbieten könnt"}</h2>${d.mit==="kuchen"?`<p>Für den Rest reicht, was ohnehin da ist:</p>`:""}<ul><li>Obst und Gemüsesticks, gerne mit Quark-Dip</li><li>Ofenkartoffeln, Reis, Maiskolben</li><li>Würstchen, Chips oder Popcorn – nach Packungsprüfung (unten)</li><li>Eis im Becher statt in der Waffel</li></ul></div>`;
+return `<span class="pkick">Gastgeber-Kit · glutenfrei</span><h1>Schön, dass ${N} kommt!</h1>${d.an?`<p class="pan">${esc(d.an)}</p>`:""}
+<p class="plead">${Nc} hat Zöliakie und muss streng glutenfrei essen – schon Krümel sind zu viel. Damit ihr euch keinen Kopf machen müsst, hier das Wichtigste auf einen Blick.</p>
+${extra(d)}${food}
+${d.mit==="alles"?"":`<div class="pbox"><h2>So prüft ihr eine Packung</h2><ul><li>Steht <b>„glutenfrei“</b> drauf oder ist die <b>durchgestrichene Ähre</b> abgebildet: passt.</li><li>Sonst die Zutatenliste lesen. Weizen, Dinkel, Roggen, Gerste, Hafer und Malz sind dort hervorgehoben, meist fett. Steht eines davon drin: nicht anbieten.</li><li>Im Zweifel lieber weglassen – ${N} kennt das.</li></ul></div>`}
+<div class="pbox"><h2>Beim Buffet und beim Kuchen</h2><ul><li>Glutenfreies zuerst anrichten, getrennt stellen und mit eigenem Löffel.</li><li>${Nc} darf sich zuerst nehmen, bevor Krümel auf die Platten kommen.</li><li>Glutenfreien Kuchen zuerst anschneiden, mit sauberem Messer und Teller.</li><li>Nichts aus der Fritteuse, in der vorher Paniertes war.</li></ul></div>
+<div class="pbox"><h2>Spiele und Basteln</h2><ul><li>Keine Knete, kein Salzteig, kein Backen mit normalem Mehl.</li><li>Süßes für Schatzsuche oder Topfschlagen: Packung prüfen wie oben.</li></ul></div>
+<div class="pbox"><h2>Und wenn doch mal was passiert</h2><p>Kein Notfall: Zöliakie löst keinen allergischen Schock aus. Es kann nach einigen Stunden Bauchweh geben. Sagt uns einfach Bescheid.</p></div>
+${contact(d)}<p class="pthanks">Danke, dass ihr an ${N} denkt!</p>
+<p class="meta">Lust, etwas Glutenfreies zu backen? <a href="${SITE}/rezepte/feste-geburtstage" target="_blank" rel="noopener">Rezepte für Kindergeburtstage</a></p>`}
+gate.addEventListener("click",e=>{if(e.target.closest("#pubprint")){try{window.print()}catch(x){}return}if(e.target.closest("#pubx")){if(history.length>1)history.back();else location.hash=""}});
+const PUBSTART=/^#[kg]=/.test(location.hash);
+
+
 function makeDb(sb,hh){
 const K=c=>"rz-c-"+hh+"-"+c;const cache={},subs={},loadedC={},timers={};
 const getC=c=>cache[c]||(cache[c]=new Map(Object.entries(LS(K(c))||{})));
@@ -852,7 +987,7 @@ function themeApply(){const t=themeGet();const cs=t==="dunkel"?"dark":t==="auto"
 const dark=t==="dunkel"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#101412":"#ffffff")}
 themeApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeApply)}catch(e){}
 function themeBox(){const t=themeGet();return `<div class="fam thm"><h3>Darstellung</h3><div class="seg" role="radiogroup" aria-label="Darstellung">${[["hell","Hell"],["dunkel","Dunkel"],["auto","Wie iPhone"]].map(([k,l])=>`<button role="radio" data-theme-set="${k}" aria-selected="${t===k}" aria-checked="${t===k}">${l}</button>`).join("")}</div></div>`}
-app.addEventListener("click",e=>{const b=e.target.closest("[data-theme-set]");if(!b)return;try{localStorage.setItem("rz-theme",b.dataset.themeSet)}catch(x){}themeApply();if(location.hash==="#woche")week()});
+app.addEventListener("click",e=>{const b=e.target.closest("[data-theme-set]");if(!b)return;try{localStorage.setItem("rz-theme",b.dataset.themeSet)}catch(x){}themeApply();route()});
 
 const FLY=[["ALDI SÜD","ALDI-SUeD","p-r90","#1f5aa6"],["Lidl","Lidl","p-r74","#0050aa"],["REWE","REWE","p-r101","#cc071e"],["EDEKA","EDEKA","p-r107","#f3c300"],["Netto","Netto-Marken-Discount","p-r9","#e3001b"],["Penny","Penny-Markt","p-r75","#cd1414"],["Kaufland","Kaufland","p-r2801","#e10915"],["Alnatura","Alnatura","p-r17","#6a9a1f"],["Biomärkte","Biomaerkte","p-c8","#4a7a3a"]];
 function ortGet(){try{return localStorage.getItem("rz-ort")||"Augsburg"}catch(e){return "Augsburg"}}
@@ -860,7 +995,7 @@ function ortSlug(o){return String(o).trim().replace(/ä/g,"ae").replace(/ö/g,"o
 function flyerTiles(){const o=ortSlug(ortGet());return `<h2 class="osec">Prospekte durchblättern</h2><p class="meta">Öffnet den aktuellen Prospekt für <b>${esc(ortGet())}</b> bei kaufDA. <button class="x" id="ortset">Ort ändern</button></p>
 <div class="fgrid">${FLY.map(([n,sl,id,c])=>`<a class="ftile" href="https://www.kaufda.de/${encodeURIComponent(o)}/${sl}/${id}" target="_blank" rel="noopener"><span class="fdot" style="background:${c}"></span><b>${esc(n)}</b><small>Prospekt ↗</small></a>`).join("")}</div>`}
 app.addEventListener("click",e=>{if(e.target.id!=="ortset")return;const b=e.target;const box=b.closest("p");box.innerHTML=`<form id="ortf" class="ortf"><input id="orti" class="fi" value="${esc(ortGet())}" aria-label="Ort für Prospekte" autocomplete="address-level2"><button class="btn pri">Übernehmen</button></form>`;document.getElementById("orti").focus()});
-app.addEventListener("submit",e=>{if(e.target.id!=="ortf")return;e.preventDefault();const v=document.getElementById("orti").value.trim();if(v){try{localStorage.setItem("rz-ort",v)}catch(x){}}offers()});
+app.addEventListener("submit",e=>{if(e.target.id!=="ortf")return;e.preventDefault();const v=document.getElementById("orti").value.trim();if(v){try{localStorage.setItem("rz-ort",v)}catch(x){}}toast("Ort gespeichert");route()});
 
 /* ---------- Wissen: Website waschtls-schmankerl.de in der App ---------- */
 const SITE="https://www.waschtls-schmankerl.de";
@@ -879,7 +1014,7 @@ const item=pth=>{const x=by.get(pth);used.add(pth);const t=x?wt(x.t):pth.split("
 let html=WGRP.map(([h,ps])=>{const l=ps.filter(p=>!L.length||by.has(p));return l.length?`<h2 class="osec">${h}</h2><div class="wlist">${l.map(item).join("")}</div>`:""}).join("");
 const rest=L.filter(x=>safePath(x.path)&&!used.has(x.path)&&!["/","/rezepte","/wissen","/rezepte/alle","/rezepte/nach-zutaten"].includes(x.path));
 if(rest.length)html+=`<h2 class="osec">Neu auf der Website</h2><div class="wlist">${rest.map(x=>item(x.path)).join("")}</div>`;
-app.innerHTML=`<div class="wrap top"><h1>Wissen</h1><p class="meta">Alles von <a href="${SITE}" target="_blank" rel="noopener">waschtls-schmankerl.de</a> – direkt hier lesen. Neue Artikel erscheinen automatisch.</p>${html}
+app.innerHTML=`<div class="wrap top"><h1>Wissen</h1><p class="meta">Alles von <a href="${SITE}" target="_blank" rel="noopener">waschtls-schmankerl.de</a> – direkt hier lesen. Neue Artikel erscheinen automatisch.</p>${on("helfer")?`<a class="htile" href="#helfer"><span><small>Zum Weitergeben</small><b>Für Oma, Kita und Gastgeber</b><i>Betreuer-Karte und Gastgeber-Kit – per Link, ohne App</i></span><em aria-hidden="true">›</em></a>`:""}${html}
 <p class="meta ofoot">Die Rezepte der Website findest du mit Einkaufsliste und Wochenplan im Reiter Rezepte.</p></div>`}
 function seite(pth){if(!safePath(pth)){location.hash="#wissen";return}const x=((SEI&&SEI.list)||[]).find(y=>y.path===pth);
 app.innerHTML=`<div class="wview"><div class="wbar"><a class="rb small" href="#wissen" aria-label="Zurück zu Wissen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><b>${esc(x?wt(x.t):"Waschtl’s Schmankerl")}</b><a class="x" href="${SITE+pth}" target="_blank" rel="noopener">Browser ↗</a></div>
@@ -911,7 +1046,8 @@ if(e.target.id==="invite"){const url=location.origin+location.pathname+"?c="+enc
 if(navigator.share){try{await navigator.share({title:"Waschtl’s Schmankerl",text})}catch(x){}return}
 try{await navigator.clipboard.writeText(text);toast("Einladung kopiert – jetzt in eine Nachricht einfügen")}catch(x){toast("Code: "+HH.code)}return}
 if(e.target.id==="logout"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Wirklich abmelden?";return}try{await sb.auth.signOut()}catch(x){}try{Object.keys(localStorage).filter(k=>k.startsWith("rz-c-")||k==="rz-hh").forEach(k=>localStorage.removeItem(k))}catch(x){}location.hash="";location.reload()}});
-(async()=>{if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){if(CFG.allowLocal)return;showConfig();return}
+(async()=>{if(PUBSTART){applyShow();pubShow(location.hash.slice(1));addEventListener("hashchange",()=>{if(/^#[kg]=/.test(location.hash))pubShow(location.hash.slice(1));else location.reload()});return}
+if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){if(CFG.allowLocal)return;showConfig();return}
 sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const {data:{session}}=await sb.auth.getSession();if(!session){showLogin();return}
 if(HH&&HH.id)startCloud(HH);
@@ -926,9 +1062,12 @@ b.onclick=async()=>{try{if(lock){await lock.release();lock=null}else{lock=await 
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,1800)}
 function nextMeal(){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<13*60+30)return {k:iso(n),s:"mittag"};if(m<20*60)return {k:iso(n),s:"abend"};const t=new Date(n);t.setDate(n.getDate()+1);return {k:iso(t),s:"brotzeit"}}
 let lastH=null;
-function route(){const h=location.hash.slice(1);const enterWeek=h==="woche"&&lastH!=="woche";lastH=h;if(enterWeek){const nm=nextMeal();wk=Math.round((new Date(isoMon(nm.k)+"T12:00:00")-monday(0))/6048e5)}const r=h.startsWith("r-")&&R.find(x=>x.id===h.slice(2));
-badge();const cur=h==="einkauf"?"t2":h==="woche"?"t3":h==="angebote"?"t4":(h==="wissen"||h.startsWith("w/"))?"t5":"t1";["t1","t2","t3","t4","t5"].forEach(t=>document.getElementById(t).setAttribute("aria-current",t===cur?"page":"false"));
-if(h==="einkauf")shop();else if(h==="woche"){week();if(enterWeek)setTimeout(()=>{const x=document.querySelector(".slot.next");if(x&&x.scrollIntoView)try{x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},60)}else if(h==="angebote")offers();else if(h==="wissen")wissen();else if(h.startsWith("w/"))seite(h.slice(1));else if(r)detail(r);else home()}
+
+function route(){const h=location.hash.slice(1);if(h.startsWith("k=")||h.startsWith("g=")){pubShow(h);return}if(PUBOPEN)pubClose();
+const TABH={woche:"woche",angebote:"angebote",wissen:"wissen",einkauf:"einkauf"};if(TABH[h]&&!on(h)){location.replace("#");return}if(h==="helfer"&&!on("helfer")){location.replace("#");return}
+applyShow();document.getElementById("gear").hidden=!(h===""||["woche","angebote","wissen","einkauf"].includes(h));const enterWeek=h==="woche"&&lastH!=="woche";lastH=h;if(enterWeek){const nm=nextMeal();wk=Math.round((new Date(isoMon(nm.k)+"T12:00:00")-monday(0))/6048e5)}const r=h.startsWith("r-")&&R.find(x=>x.id===h.slice(2));
+badge();const cur=h==="einstellungen"?"":h==="einkauf"?"t2":h==="woche"?"t3":h==="angebote"?"t4":(h==="wissen"||h.startsWith("w/")||h==="helfer")?"t5":"t1";["t1","t2","t3","t4","t5"].forEach(t=>document.getElementById(t).setAttribute("aria-current",t===cur?"page":"false"));
+if(h==="einkauf")shop();else if(h==="woche"){week();if(enterWeek)setTimeout(()=>{const x=document.querySelector(".slot.next");if(x&&x.scrollIntoView)try{x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},60)}else if(h==="angebote")offers();else if(h==="wissen")wissen();else if(h==="einstellungen")settings();else if(h==="helfer")helfer();else if(h.startsWith("w/"))seite(h.slice(1));else if(r)detail(r);else home()}
 const sh=document.getElementById("sheet");
 const FAM_DEF=["Ich"];const GUEST_DEF=["Oma (1)","Freunde (2)"];let bzWho=null;const BZ=()=>bzWho&&fam.includes(bzWho)?[bzWho]:[...fam];
 let guests=LS("rz-guests")||GUEST_DEF,fam=LS("rz-fam")||FAM_DEF,plan=LS("rz-plan")||{},planCol=null,famRef=null,wk=0,pe=null;
@@ -951,7 +1090,7 @@ app.innerHTML=`<div class="wrap top"><h1>Wochenplan</h1><div class="kws" id="kws
 <div class="days">${days.map((d,i)=>{const k=iso(d);const p=plan[k]||{};return `<section class="day${today===k?" today":""}"><h3>${DN[i]} <small>${fmtD(d)}</small></h3>${SLOTS.map(([s,l])=>{const e=p[s];const nm=slotName(e);const nx=NX.k===k&&NX.s===s;return `<button class="slot${nm?" on":""}${nx?" next":""}" data-slot="${k}|${s}|${i}"><span class="sl">${nx?"Als Nächstes · ":""}${l}</span><span class="sn">${nm?esc(nm):"+ planen"}</span>${nm?`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`:""}</button>`}).join("")}</section>`}).join("")}</div>
 <p style="margin-top:20px"><button class="btn pri" id="wkshop">Zutaten dieser Woche auf die Einkaufsliste</button></p>
 <p class="meta">Portionen richten sich nach der Zahl der Mitesser. Rezepte in Stück (Brötchen, Kuchen) kommen einmal in der Originalmenge auf die Liste.</p>
-<div class="fam"><h3>Familie und Gäste</h3><form id="famf"><label class="lab" for="famin">Familie (wird standardmäßig ausgewählt)</label><input id="famin" class="fi" value="${esc(fam.join(", "))}"><label class="lab" for="guestin">Gäste, in Klammern die Personenzahl für die Portionen</label><input id="guestin" class="fi" value="${esc(guests.join(", "))}"><button class="btn">Speichern</button></form></div>${hhBox()}${themeBox()}</div>`;const a=document.querySelector(".kwc.act");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}}
+<p class="meta"><a href="#einstellungen">Familie, Gäste und Haushalt</a> stellst du in den Einstellungen ein.</p></div>`;const a=document.querySelector(".kwc.act");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}}
 function openPe(k,s,i){const e=(plan[k]||{})[s]||{};pe={k,s,i:+i,r:e.r||null,txt:e.txt||"",note:e.note||"",who:Array.isArray(e.who)?[...e.who]:(s==="brotzeit"?BZ():[...fam]),q:""};renderPe();sh.hidden=false;document.body.style.overflow="hidden"}
 function pickList(){const q=norm(pe.q);let l=R.filter(r=>!q||norm(r.t).includes(q));if(pe.s==="brotzeit")l=[...l.filter(r=>r.box==="ja"||r.box==="kalt ja"),...l.filter(r=>!(r.box==="ja"||r.box==="kalt ja"))];else l=[...l.filter(r=>r.cat==="Hauptgericht"),...l.filter(r=>r.cat!=="Hauptgericht")];
 return l.slice(0,q?12:8).map(r=>`<button type="button" class="pick${pe.r===r.id?" sel":""}" data-pick="${r.id}">${icon(r.t)}<span>${esc(r.t)}<small>${r.min} Min · ${r.cat}</small></span></button>`).join("")+(pe.q.trim()?`<button type="button" class="pick" data-own>➕ Eigenes Gericht: „${esc(pe.q.trim())}“</button>`:"")}
@@ -1055,7 +1194,7 @@ const li=t.closest("ol.steps li");if(li){const r=R.find(x=>location.hash==="#r-"
 const ad=t.closest("[data-addto]");if(ad){addFromInput(ad.dataset.addto);return}
 const cp=t.closest("[data-comp]");if(cp){const n=document.getElementById("neu");const p=n.value.split(",");p[p.length-1]=(p.length>1?" ":"")+cp.dataset.comp;n.value=p.join(",");renderSug();n.focus();return}
 if(t.id==="clr"){if(t.dataset.sure){t.disabled=true;delItems(items.filter(i=>i.done).map(i=>i.id))}else{t.dataset.sure=1;t.textContent="Wirklich löschen?"}}});
-app.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="famf"){const sp=id=>document.getElementById(id).value.split(",").map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,12);const v=sp("famin"),g=sp("guestin");if(!v.length)return;fam=v;guests=g;if(famRef)famRef.set({names:v,guests:g,brotzeit:bzWho}).catch(()=>{});else{SS("rz-fam",v);SS("rz-guests",g)}toast("Gespeichert");week();return}const f=frag();addFromInput(null)});
+app.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="famf"){const sp=id=>document.getElementById(id).value.split(",").map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,12);const v=sp("famin"),g=sp("guestin");if(!v.length)return;fam=v;guests=g;if(famRef)famRef.set({names:v,guests:g,brotzeit:bzWho}).catch(()=>{});else{SS("rz-fam",v);SS("rz-guests",g)}toast("Gespeichert");route();return}if(!document.getElementById("neu")||["hlpf","ortf"].includes(e.target.id))return;const f=frag();addFromInput(null)});
 app.addEventListener("input",e=>{if(e.target.id==="neu")renderSug();if(e.target.id==="q"){st.q=e.target.value;grid()}});
 app.addEventListener("change",e=>{const c=e.target;if(c.dataset.it){updItem(c.dataset.it,{done:c.checked});return}if(c.dataset.st){const i=items.find(x=>x.id===c.dataset.st);if(i&&okS(c.value)){learn(i.n,c.value);updItem(i.id,{s:c.value})}return}if(c.dataset.k){st[c.dataset.k][c.dataset.id]=c.checked;save()}});
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
