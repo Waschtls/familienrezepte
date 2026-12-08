@@ -587,3 +587,77 @@
   M.metzger = () => `<g transform="rotate(30 50 50)">` + solid("M44 14h12v34H44z", "#8a5a32", { ox: 2, oy: 0, sw: 1.2 }) + solid("M30 46h40l6 26H24z", "#c9d1d6", { tone: "#9aa4aa", inner: line("M26 66h48", 1.2, "#fff") }) + "</g>" + `<g transform="translate(18 40) scale(.7) rotate(-20 50 50)">${M.wurst()}</g>`;
   W.storeSvg = storeSvg; W.BADGE = BADGE;
 })(typeof window !== "undefined" ? window : globalThis);
+/* Teil 4: animierte Szenen für den Kochmodus (Schneiden, Rühren, Köcheln, Braten, Backen, Schlagen, Kneten, Ruhen, Abgießen, Würzen) */
+(function (G) {
+  const W = G.WART, M = W.M, V = W.V, INK = "#2b211a";
+  let N = 0; const uid = () => "k" + (N++).toString(36);
+  const E = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+  const hatch = (id, ang, gap, w) => `<pattern id="${id}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})"><path d="M0 0V${gap}" stroke="${INK}" stroke-width="${w}"/></pattern>`;
+  function solid(d, fill, o = {}) {
+    const u = uid(), ox = o.ox ?? 7, oy = o.oy ?? 6, sw = o.sw ?? 1.6, op = o.op ?? 0.75, gap = o.gap ?? 2.6, hw = o.hw ?? 0.9;
+    let defs = hatch(u + "h", 38, gap, hw) + `<mask id="${u}m" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="500"><path d="${d}" fill="#fff"/><path d="${d}" transform="translate(${-ox} ${-oy})" fill="#000"/></mask>`;
+    if (o.inner) defs += `<clipPath id="${u}c"><path d="${d}"/></clipPath>`;
+    let s = `<defs>${defs}</defs><path d="${d}" fill="${fill}"/>`;
+    if (o.tone) s += `<path d="${d}" fill="${o.tone}" mask="url(#${u}m)"/>`;
+    s += `<path d="${d}" fill="url(#${u}h)" mask="url(#${u}m)" opacity="${op}"/>`;
+    if (o.inner) s += `<g clip-path="url(#${u}c)">${o.inner}</g>`;
+    if (sw) s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    return s;
+  }
+  const line = (d, w = 0.8, c = INK, ex = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${ex}/>`;
+  const put = (k, x, y, sc, r = 0) => M[k] ? `<g transform="translate(${x - 50 * sc} ${y - 50 * sc}) scale(${sc}) rotate(${r} 50 50)">${M[k]()}</g>` : "";
+  const wrap = (body, css) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 36 380 256" preserveAspectRatio="xMidYMid meet"><style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect width="400" height="300" fill="#faf5ea"/><ellipse cx="200" cy="284" rx="160" ry="10" fill="${INK}" opacity=".08"/>${body}</svg>`;
+
+  // Werkzeuge
+  const knife = () => solid("M0 0h150c10 0 16 6 10 14L12 30C4 30 0 24 0 16z", "#d9dfe3", { tone: "#aab3b9", ox: 0, oy: -6, sw: 1.8, inner: line("M8 8h140", 1.2, "#fff") }) + solid("M-70 4h72v22h-72c-6 0-8-4-8-11s2-11 8-11z", "#7a4a26", { tone: "#5a3418", ox: 0, oy: -5, sw: 1.8, inner: [-58, -36, -14].map((x) => `<circle cx="${x}" cy="15" r="3" fill="#d6dcdf" stroke="${INK}" stroke-width=".8"/>`).join("") });
+  const spoon = () => solid("M-6 -150h12l3 120h-18z", "#c08a50", { tone: "#9a6a36", ox: -3, oy: 0, sw: 1.6 }) + solid(E(0, -18, 20, 30), "#c99460", { tone: "#a8743f", ox: 5, oy: 4, sw: 1.6 });
+  const whisk = () => solid("M-7 -150h14v62h-14z", "#2b2a26", { ox: -3, oy: 0, sw: 1.4 }) + [-26, -14, 0, 14, 26].map((dx) => line(`M0 -88C${dx * 1.6} -60 ${dx * 1.2} 0 0 6`, 2, "#9aa4aa") + line(`M0 -88C${dx * 1.6} -60 ${dx * 1.2} 0 0 6`, 0.6)).join("");
+  const pin = () => solid("M-90 -14h180v28h-180z", "#d8b27a", { tone: "#b48c52", ox: 0, oy: 6, sw: 1.6, inner: [-60, -20, 20, 60].map((x) => line(`M${x} -14v28`, 0.5)).join("") }) + solid("M-130 -7h40v14h-40zM90 -7h40v14H90z", "#a8743f", { ox: 0, oy: 3, sw: 1.4 });
+  const shaker = () => solid("M-26 -40h52v74c0 6-4 10-10 10h-32c-6 0-10-4-10-10z", "#eef3f5", { tone: "#c9d3d8", ox: 10, oy: 0, sw: 1.8, inner: Array.from({ length: 30 }, (_, i) => `<circle cx="${-18 + (i * 7) % 36}" cy="${4 + (i * 5) % 36}" r="1.6" fill="#fff" stroke="${INK}" stroke-width=".3"/>`).join("") }) + solid("M-28 -58h56v20h-56z", "#c9d1d6", { tone: "#9aa4aa", ox: 0, oy: 5, sw: 1.6, inner: [-14, 0, 14].map((x) => `<circle cx="${x}" cy="-52" r="2" fill="${INK}"/>`).join("") });
+  const clock = (x, y) => solid(E(x, y, 26, 26), "#fbf8f2", { ox: 6, oy: 6, sw: 2, inner: Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return line(`M${x + Math.cos(a) * 20} ${y + Math.sin(a) * 20}L${x + Math.cos(a) * 23} ${y + Math.sin(a) * 23}`, 1.2); }).join("") }) + line(`M${x} ${y}V${y - 12}`, 2.4) + `<g class="hand" style="transform-origin:${x}px ${y}px">${line(`M${x} ${y}V${y - 19}`, 1.6, "#c8372d")}</g>` + `<circle cx="${x}" cy="${y}" r="2.4" fill="${INK}"/>` + solid(`M${x - 6} ${y - 34}h12v8h-12z`, "#c9a24a", { ox: 0, oy: 2, sw: 1.2 });
+  const steam = (xs, y) => xs.map((x, i) => `<path class="st" style="animation-delay:${(i * 0.7).toFixed(1)}s" d="M${x} ${y}c-10-14 10-22 0-36s10-22 0-36" fill="none" stroke="#9aa4aa" stroke-width="4" stroke-linecap="round" opacity=".0"/>`).join("");
+  const bubbles = (a, n) => Array.from({ length: n }, (_, i) => `<circle class="bu" style="animation-delay:${((i * 0.37) % 2).toFixed(2)}s" cx="${a.cx - a.rx * 0.7 + ((i * 53) % (a.rx * 1.4))}" cy="${a.cy - 2 + (i % 3) * 3}" r="${3 + (i % 3) * 1.5}" fill="none" stroke="${INK}" stroke-width="1.2"/>`).join("");
+  const BASE = ".st{animation:st 2.4s ease-out infinite}@keyframes st{0%{opacity:0;transform:translateY(10px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-30px)}}.bu{transform-box:fill-box;transform-origin:center;animation:bu 2s ease-in infinite}@keyframes bu{0%{transform:scale(.2);opacity:0}40%{opacity:1}100%{transform:scale(1.1) translateY(-6px);opacity:0}}";
+  const pot = (fill) => { const v = V.topf(); return { v, s: v.back + `<path d="${E(v.a.cx, v.a.cy, v.a.rx, v.a.ry)}" fill="${fill}" stroke="${INK}" stroke-width="1.2"/>` }; };
+
+  const S = {
+    schneiden: (veg) => {
+      const b = V.brett();
+      const vk = M[veg] ? veg : "karotte";
+      const slices = Array.from({ length: 5 }, (_, i) => `<g class="sl" style="animation-delay:${(i * 0.9).toFixed(1)}s">${solid(E(160 - i * 22, 214 - (i % 2) * 4, 10, 6), { zwiebel: "#f3e2c0", kartoffel: "#f2e2b4", kuerbis: "#f0a23e", apfel: "#f6e7b0", paprika: "#d8352a", tomate: "#e0503a", zucchini: "#dfe8b0", knoblauch: "#f6f0e2" }[vk] || "#f09a3c", { ox: 2, oy: 2, sw: 1.1, gap: 2.2 })}</g>`).join("");
+      return wrap(b.back + slices + put(vk, 236, 190, 1.3, vk === "karotte" ? 62 : 0) + `<g class="kn"><g transform="translate(200 128) rotate(6)">${knife()}</g></g>`,
+        ".kn{transform-origin:200px 150px;animation:chop .9s ease-in-out infinite}@keyframes chop{0%,100%{transform:translateY(-34px) rotate(-6deg)}45%,55%{transform:translateY(22px) rotate(0)}}.sl{opacity:0;animation:sl 4.5s ease-out infinite}@keyframes sl{0%,8%{opacity:0;transform:translateX(30px)}20%,85%{opacity:1;transform:none}100%{opacity:0}}");
+    },
+    ruehren: (veg, col) => { const p = pot(col || "#e0a24a"); return wrap(p.s + bubbles(p.v.a, 6) + `<g class="sp"><g transform="translate(200 168) rotate(18)">${spoon()}</g></g>` + p.v.front + steam([150, 250], 120), BASE + ".sp{animation:stir 2.2s linear infinite}@keyframes stir{0%{transform:translate(-50px,4px)}25%{transform:translate(0,10px)}50%{transform:translate(50px,4px)}75%{transform:translate(0,-4px)}100%{transform:translate(-50px,4px)}}"); },
+    koecheln: (veg, col) => { const p = pot(col || "#d9b56a"); return wrap(p.s + bubbles(p.v.a, 12) + p.v.front + steam([130, 200, 270], 130), BASE); },
+    braten: () => { const v = V.pfanne(), a = v.a; const pat = (x, cls) => `<g class="${cls}" style="transform-origin:${x}px ${a.cy - 8}px">${solid(E(x, a.cy - 8, 34, 13), "#a8642e", { tone: "#844a1e", ox: 6, oy: 4, sw: 1.4 })}</g>`; return wrap(v.back + pat(130, "") + pat(250, "fl") + v.front + [110, 150, 190, 230, 270].map((x, i) => `<path class="sz" style="animation-delay:${(i * 0.15).toFixed(2)}s" d="M${x} ${a.cy - 30}l6 -10 -6 -8 6 -10" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`).join(""), ".sz{animation:sz .6s steps(2) infinite}@keyframes sz{0%{opacity:.9}100%{opacity:.15}}.fl{animation:flip 3s ease-in-out infinite}@keyframes flip{0%,60%,100%{transform:none}70%{transform:translateY(-70px) scaleY(-1)}80%{transform:translateY(-30px) scaleY(1)}}"); },
+    backen: () => wrap(solid("M70 40h260v220H70z", "#3f4a47", { tone: "#2b3331", ox: 40, oy: 0, sw: 2.4, inner: [90, 110, 290, 310].map((x) => line(`M${x} 44v212`, 0.7, "#6d7a76")).join("") }) + solid("M70 40h260v40H70z", "#55625e", { ox: 0, oy: 6, sw: 2 }) + [120, 170, 230, 280].map((x) => solid(E(x, 60, 10, 10), "#d6dcdf", { ox: 2, oy: 2, sw: 1.4 }) + line(`M${x} 60l6 -6`, 1.6)).join("") + `<rect x="100" y="104" width="200" height="120" rx="14" fill="#2b211a"/><rect class="gl" x="108" y="112" width="184" height="104" rx="10" fill="#f0a23e"/>` + `<g transform="translate(200 186) scale(.55) translate(-200 -214)">${V.blech().back}</g>` + line("M100 236h200", 6, "#9aa4aa") + [150, 200, 250].map((x, i) => `<path class="hl" style="animation-delay:${i * 0.5}s" d="M${x} 30c-8-8 8-14 0-22" fill="none" stroke="#e0782f" stroke-width="3" stroke-linecap="round"/>`).join(""),
+      ".gl{animation:gl 2.4s ease-in-out infinite}@keyframes gl{0%,100%{opacity:.55}50%{opacity:1}}.hl{animation:st 2.4s ease-out infinite}@keyframes st{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}"),
+    schlagen: () => { const v = V.schuessel(); return wrap(v.back + `<path d="${E(v.a.cx, v.a.cy, v.a.rx, v.a.ry)}" fill="#f2dca0" stroke="${INK}" stroke-width="1.2"/>` + `<g class="wh"><g transform="translate(206 176) rotate(14)">${whisk()}</g></g>` + v.front + [150, 250, 180, 230].map((x, i) => `<circle class="sp2" style="animation-delay:${i * 0.25}s" cx="${x}" cy="150" r="3" fill="#f2dca0" stroke="${INK}" stroke-width=".8"/>`).join(""), ".wh{transform-origin:206px 176px;animation:wh .5s ease-in-out infinite alternate}@keyframes wh{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}.sp2{animation:sp2 1s ease-out infinite}@keyframes sp2{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}"); },
+    kneten: () => { const b = V.brett(); return wrap(b.back + `<g class="dg" style="transform-origin:186px 210px">${solid("M106 210c0-34 160-34 160 0 0 8-160 8-160 0z", "#f2e0b4", { tone: "#d8c08a", ox: 14, oy: 6, sw: 1.6 })}</g>` + Array.from({ length: 12 }, (_, i) => `<circle cx="${80 + (i * 23) % 220}" cy="${222 + (i * 7) % 16}" r="1.6" fill="#fff" stroke="${INK}" stroke-width=".4"/>`).join("") + `<g class="rp"><g transform="translate(186 176)">${pin()}</g></g>`, ".rp{animation:rp 1.8s ease-in-out infinite alternate}@keyframes rp{from{transform:translateX(-40px)}to{transform:translateX(40px)}}.dg{animation:dg 1.8s ease-in-out infinite alternate}@keyframes dg{from{transform:scale(1,1)}to{transform:scale(1.06,.9)}}"); },
+    ruhen: () => { const v = V.schuessel(); return wrap(v.back + `<g class="ri" style="transform-origin:200px 180px">${solid("M100 182c0-66 200-66 200 0z", "#f2e0b4", { tone: "#d8c08a", ox: 20, oy: 6, sw: 1.6 })}</g>` + v.front + clock(330, 70), ".ri{animation:ri 4s ease-in-out infinite alternate}@keyframes ri{from{transform:scale(.92,.8)}to{transform:scale(1,1.08)}}.hand{animation:hd 4s linear infinite}@keyframes hd{to{transform:rotate(360deg)}}"); },
+    abgiessen: () => { const v = V.topf(); return wrap(v.back + `<path d="${E(v.a.cx, v.a.cy, v.a.rx, v.a.ry)}" fill="#7a3f20" stroke="${INK}" stroke-width="1.2"/>` + v.front + `<g transform="translate(0 -20)">${solid("M120 100c0 50 160 50 160 0z", "#c9d1d6", { tone: "#9aa4aa", ox: 20, oy: 4, sw: 2, inner: Array.from({ length: 40 }, (_, i) => `<circle cx="${128 + (i * 19) % 144}" cy="${104 + (i * 7) % 30}" r="1.4" fill="${INK}"/>`).join("") })}${solid(E(200, 100, 80, 12), "#f0cf72", { ox: 0, oy: -4, sw: 1.6 })}${line("M280 100h40", 6, "#5b514a")}</g>` + [170, 200, 230].map((x, i) => `<path class="dr" style="animation-delay:${i * 0.3}s" d="M${x} 134c-3 5-3 8 0 10 3-2 3-5 0-10z" fill="#8fc4d8" stroke="${INK}" stroke-width=".8"/>`).join("") + steam([150, 250], 70), BASE + ".dr{animation:dr 1s ease-in infinite}@keyframes dr{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(34px)}}"); },
+    wuerzen: (veg, col) => { const p = pot(col || "#c94a2a"); return wrap(p.s + p.v.front + `<g class="sk"><g transform="translate(250 70) rotate(150)">${shaker()}</g></g>` + Array.from({ length: 8 }, (_, i) => `<circle class="gr" style="animation-delay:${(i * 0.12).toFixed(2)}s" cx="${216 + (i * 7) % 24}" cy="112" r="1.8" fill="${INK}"/>`).join(""), ".sk{transform-origin:250px 70px;animation:sk .7s ease-in-out infinite alternate}@keyframes sk{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(4px)}}.gr{animation:gr .9s ease-in infinite}@keyframes gr{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(50px)}}"); },
+  };
+  // Schrittart aus dem Text
+  const RULES = [
+    ["abgiessen", /abgie(ß|ss)|abtropf|sieb/i],
+    ["backen", /backofen|\bofen\b|backen|vorheiz|umluft|ober-\/unterhitze|auf das blech|blech/i],
+    ["ruhen", /gehen lassen|ruhen|abkühlen|auskühlen|kühl|ziehen lassen|einfrieren|kühlschrank|über nacht|entspannen/i],
+    ["kneten", /kneten|teig|ausrollen|rundwirk|formen|ballen|flach drücken/i],
+    ["schneiden", /schneid|würfel|hack|klein|in scheiben|halbier|vierteln|raspel|reib|hobel|in ringe|in streifen|zerkleiner/i],
+    ["braten", /brat|anröst|dünst|pfanne|ausback|wenden|goldbraun|knusprig/i],
+    ["schlagen", /verquirl|schaumig|schlag|mix|vermeng|vermisch|mischen|verrühr/i],
+    ["wuerzen", /würz|abschmeck|salz|pfeffer/i],
+    ["ruehren", /rühr|einrühr|unterheb|unterrühr/i],
+    ["koecheln", /koch|köchel|gar|simmer|brühe|aufkoch|erhitz|erwärm|schmelz/i],
+  ];
+  const VEG = [["zwiebel", /zwiebel|schalotte/i], ["knoblauch", /knoblauch/i], ["kuerbis", /kürbis/i], ["kartoffel", /kartoffel/i], ["paprika", /paprika/i], ["zucchini", /zucchini/i], ["tomate", /tomate/i], ["apfel", /apfel|äpfel/i], ["karotte", /karott|möhre/i]];
+  function stepKind(t) { for (const [k, re] of RULES) if (re.test(t)) return k; return null; }
+  function cookScene(text, col) {
+    const k = stepKind(text); if (!k) return "";
+    const v = (VEG.find(([, re]) => re.test(text)) || ["karotte"])[0];
+    return S[k](v, col);
+  }
+  W.cookScene = cookScene; W.stepKind = stepKind; W.COOK = S;
+})(typeof window !== "undefined" ? window : globalThis);
