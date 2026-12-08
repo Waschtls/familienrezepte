@@ -8,3 +8,4 @@ Status: offen · geplant · umgesetzt · verworfen
 | 1 | KI-Rezeptimport per Link/Foto wieder einschalten | Rezepte | geparkt | Funktion fertig, braucht ANTHROPIC_API_KEY |
 | 2 | Edeka-Angebote | Angebote | verworfen | keine offene Schnittstelle, AGB |
 | 3 | Echte Fotos statt Illustrationen, wo vorhanden – Rezeptbilder von waschtls-schmankerl.de übernehmen | Rezepte/Design | offen | eigene Fotos, also rechtlich unkritisch; Illustration bleibt als Ersatz |
+| 4 | Ganze Prospekte zum Durchwischen (Seite für Seite), daneben die Produkte der Seite mit „+ Liste“ | Angebote | offen | Seitenzuordnung liefert die Aldi-Quelle bisher nicht (page_number leer); Prospektseiten sind Aldis Bilder – prüfen: offizieller Viewer eingebettet/verlinkt statt kopiert |
