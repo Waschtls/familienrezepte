@@ -33,7 +33,7 @@ Leitidee: Nicht „Rezept-App“, sondern Werkzeug für das ganze Umfeld des Kin
 
 | # | Idee | Bereich | Status | Notiz |
 |---|------|---------|--------|-------|
-| 20 | Gastgeber-Kit: ein Link für einladende Eltern mit 3 Regeln, einfachem Rezept und Einkaufsliste mit konkreten sicheren Produkten beim nächsten Aldi/dm inkl. Preis | Umfeld | offen | stärkster Hebel für Weiterverbreitung; erreicht Nicht-Zöliakie-Haushalte |
+| 20 | Gastgeber-Kit: ein Link für einladende Eltern mit 3 Regeln, einfachem Rezept und Einkaufsliste mit konkreten sicheren Produkten beim nächsten Aldi/dm inkl. Preis | Umfeld | offen | stärkster Hebel für Weiterverbreitung; erreicht Nicht-Zöliakie-Haushalte. Wettbewerb: GatherSafe (USA, seit 2026, englisch, KI-generierte Host-Kits, 1 Kit gratis, sonst 29,99 $/Jahr) – wir: deutsch, echte Produkte/Preise vor Ort, von Hand geprüft, für Gastgeber immer gratis |
 | 21 | Website kostenlos, Werkzeug kostenpflichtig: jedes Blogrezept mit Knopf „In meine Woche“ → App | Website/App | offen | Planer + Liste gratis, Umfeld-Funktionen im Familien-Abo |
 | 22 | Schmankerl-Club (Mitgliedschaft statt reines App-Abo): App-Familienfunktionen + monatliches Rezeptpaket + Saisonplan + Kursrabatt | Geschäft | offen | über Paddle oder Steady |
 | 23 | Anlass-Pakete als Einmalkauf (Kindergeburtstag, Kita-Start, Urlaub mit Übersetzungskarten, Weihnachtsbäckerei) | Geschäft | offen | niedrige Hürde, natürliche Spitzen im Jahr |
@@ -42,3 +42,6 @@ Leitidee: Nicht „Rezept-App“, sondern Werkzeug für das ganze Umfeld des Kin
 | 26 | „Unser Sparzähler“: zeigt, wie viel die Familie durch Angebote/Preisvergleich bei glutenfreien Produkten gespart hat | App | offen | macht den Abo-Wert sichtbar; DE hat keine Zuschüsse wie Italien |
 | 27 | White-Label: dieselbe App-Technik für andere Allergie-/Diät-Creator (laktosefrei, Low-FODMAP, Histamin) | Geschäft | offen | einziger Weg aus der kleinen Nische heraus; später |
 | 28 | Gekennzeichnetes Marken-Sponsoring nur im Gastgeber-Kit / Anlass-Paketen, nie in Sicherheitslisten | Geschäft | offen | Marken zahlen für Reichweite in Nicht-Zöliakie-Haushalte |
+| 29 | Club-Vorteile: Rabattcodes bei glutenfreien Shops/Bäckereien für zahlende Haushalte | Geschäft | offen | Vorbild The Celiac App (40+ Partner); spart Familien Geld, bringt Provision |
+
+Grundsatz: Inhalte (Rezepte, Wissen) nie hinter die Bezahlschranke – nur Werkzeuge. The Celiac App (USA) ist mit Inhalten hinter Paywall gescheitert.
