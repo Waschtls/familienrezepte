@@ -610,7 +610,11 @@ img.ill{object-fit:cover;background:#faf5ea}
 .cookgo span{font:700 17px var(--fb)}.cookgo small{font:500 12.5px var(--fb);opacity:.8}
 body.cooking .tab,body.cooking #gear{display:none!important}
 body.cooking{padding-bottom:0}
-.ck{display:flex;flex-direction:column;height:100dvh;min-height:100vh;background:var(--bg)}
+.ck{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+body.cooking{overflow:hidden}
+body.cooking .toast{z-index:45;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+.cktms{z-index:40!important}
+.ckin label{display:grid;grid-template-columns:22px 40px auto minmax(0,1fr);align-items:center;column-gap:10px}.ckin b{min-width:0;white-space:nowrap}.ckin .ico{width:40px;height:40px}
 .ckbar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(4vw,14px) 6px}
 .ckt{display:flex;flex-direction:column;min-width:0}.ckt b{font:700 15px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ckt span{font:600 12.5px var(--fb);color:var(--muted)}
 .ckprog{display:flex;gap:4px;padding:4px max(4vw,14px) 8px}.ckprog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}.ckprog i.d{background:var(--green)}.ckprog i.c{background:var(--accent)}
@@ -650,6 +654,15 @@ body.cooking{padding-bottom:0}
 
 textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;font:inherit;display:block;width:100%;box-sizing:border-box}
 .ortf{flex-wrap:wrap}.ortf .fi{flex:1 1 100%}.ortf .btn{flex:1;justify-content:center}.ortf .geo{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ortf .geo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.slot.hasr{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 6px;cursor:default}
+.slink{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;border-radius:10px}
+.sth{width:52px;height:52px;flex:none;border-radius:10px;overflow:hidden;background:#faf5ea;position:relative}
+.sth img{width:100%;height:100%;object-fit:cover;display:block}.sth .mono{font-size:26px}
+.stx{display:grid;gap:2px;min-width:0}.stx .sn{overflow-wrap:anywhere}
+.sedit{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.sedit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.peopen{display:flex;gap:8px;margin:8px 0 10px}.peopen .btn{flex:1;justify-content:center}
+.ico.pth{overflow:hidden;background:#faf5ea!important;position:relative}.ico.pth img{width:100%;height:100%;object-fit:cover;display:block}.ico.pth .mono{font-size:22px}
 </style>
 </head>
 <body>
@@ -1321,20 +1334,20 @@ const cm=monday(0);const offs=new Set([-1,0,1,2,3]);Object.keys(plan).forEach(k=
 const hist=[...offs].sort((a,b)=>a-b).map(o=>{const m=monday(o);const n=[...Array(7)].reduce((c,_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return c+Object.keys(plan[iso(d)]||{}).length},0);return `<button class="kwc${o===wk?" act":""}${o===0?" now":""}" data-wkset="${o}"><b>KW ${kw(m)}</b><small>${fmtD(m)}${n?` · ${n} geplant`:""}</small></button>`}).join("");
 app.innerHTML=`<div class="wrap top"><h1>Wochenplan</h1><div class="kws" id="kws">${hist}</div><div class="wkbar"><button class="btn" data-wk="-1" aria-label="Vorige Woche">‹</button><strong>KW ${kw(days[0])} · ${fmtD(days[0])} – ${fmtD(days[6])}</strong><button class="btn" data-wk="1" aria-label="Nächste Woche">›</button></div>
 <p class="sync">${planCol?"Gemeinsamer Plan für euren Haushalt.":"Nur auf diesem Gerät gespeichert."}</p>
-<div class="days">${days.map((d,i)=>{const k=iso(d);const p=plan[k]||{};return `<section class="day${today===k?" today":""}"><h3>${DN[i]} <small>${fmtD(d)}</small></h3>${SLOTS.map(([s,l])=>{const e=p[s];const nm=slotName(e);const nx=NX.k===k&&NX.s===s;return `<button class="slot${nm?" on":""}${nx?" next":""}" data-slot="${k}|${s}|${i}"><span class="sl">${nx?"Als Nächstes · ":""}${l}</span><span class="sn">${nm?esc(nm):"+ planen"}</span>${nm?`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`:""}</button>`}).join("")}</section>`}).join("")}</div>
+<div class="days">${days.map((d,i)=>{const k=iso(d);const p=plan[k]||{};return `<section class="day${today===k?" today":""}"><h3>${DN[i]} <small>${fmtD(d)}</small></h3>${SLOTS.map(([s,l])=>{const e=p[s];const nm=slotName(e);const nx=NX.k===k&&NX.s===s;const rr=e&&e.r&&R.find(x=>x.id===e.r);if(rr)return `<div class="slot on hasr${nx?" next":""}"><a class="slink" href="#r-${esc(rr.id)}" aria-label="${esc(rr.t)} öffnen"><span class="sth">${pic(rr)}</span><span class="stx"><span class="sl">${nx?"Als Nächstes · ":""}${l}</span><span class="sn">${esc(nm)}</span>${`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`}</span></a><button class="sedit" data-slot="${k}|${s}|${i}" aria-label="${l} am ${DN[i]} ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></div>`;return `<button class="slot${nm?" on":""}${nx?" next":""}" data-slot="${k}|${s}|${i}"><span class="sl">${nx?"Als Nächstes · ":""}${l}</span><span class="sn">${nm?esc(nm):"+ planen"}</span>${nm?`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`:""}</button>`}).join("")}</section>`}).join("")}</div>
 <p style="margin-top:20px"><button class="btn pri" id="wkshop">Zutaten dieser Woche auf die Einkaufsliste</button></p>
 <p class="meta">Portionen richten sich nach der Zahl der Mitesser. Rezepte in Stück (Brötchen, Kuchen) kommen einmal in der Originalmenge auf die Liste.</p>
 <p class="meta"><a href="#einstellungen">Familie, Gäste und Haushalt</a> stellst du in den Einstellungen ein.</p></div>`;const a=document.querySelector(".kwc.act");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}}
 function openPe(k,s,i){const e=(plan[k]||{})[s]||{};pe={k,s,i:+i,r:e.r||null,txt:e.txt||"",note:e.note||"",who:Array.isArray(e.who)?[...e.who]:(s==="brotzeit"?BZ():[...fam]),q:""};renderPe();sh.hidden=false;document.body.style.overflow="hidden"}
 function pickList(){const q=norm(pe.q);let l=R.filter(r=>!q||norm(r.t).includes(q));if(pe.s==="brotzeit")l=[...l.filter(r=>r.box==="ja"||r.box==="kalt ja"),...l.filter(r=>!(r.box==="ja"||r.box==="kalt ja"))];else l=[...l.filter(r=>r.cat==="Hauptgericht"),...l.filter(r=>r.cat!=="Hauptgericht")];
-return l.slice(0,q?12:8).map(r=>`<button type="button" class="pick${pe.r===r.id?" sel":""}" data-pick="${r.id}">${icon(r.t)}<span>${esc(r.t)}<small>${r.min} Min · ${r.cat}</small></span></button>`).join("")+(pe.q.trim()?`<button type="button" class="pick" data-own>➕ Eigenes Gericht: „${esc(pe.q.trim())}“</button>`:"")}
+return l.slice(0,q?12:8).map(r=>`<button type="button" class="pick${pe.r===r.id?" sel":""}" data-pick="${r.id}"><span class="ico pth">${pic(r)}</span><span>${esc(r.t)}<small>${r.min} Min · ${r.cat}</small></span></button>`).join("")+(pe.q.trim()?`<button type="button" class="pick" data-own>➕ Eigenes Gericht: „${esc(pe.q.trim())}“</button>`:"")}
 function renderPe(){const sl=SLOTS.find(x=>x[0]===pe.s)[1];const nm=pe.r?(R.find(x=>x.id===pe.r)||{}).t:pe.txt;
 sh.innerHTML=`<div class="sh-bg" data-pclose></div><div class="sh-in" role="dialog" aria-label="Mahlzeit planen"><div class="grab"></div>
 <div class="sh-h"><h2 style="flex:1;font-size:26px">${DN[pe.i]} · ${sl}</h2><button class="btn pri" data-psave>Fertig</button></div>
 <label class="lab">Wer isst mit?</label><div class="sugrow">${fam.map(n=>`<button type="button" class="chip" data-who="${esc(n)}" aria-pressed="${pe.who.includes(n)}">${esc(n)}</button>`).join("")}</div><div class="sugrow" style="margin-top:6px"><span class="meta">Gäste:</span>${guests.map(gname).map(n=>`<button type="button" class="chip guest" data-who="${esc(n)}" aria-pressed="${pe.who.includes(n)}">${esc(n)}</button>`).join("")}</div>
-<label class="lab">Gericht${nm?`: <span style="color:var(--green)">${esc(nm)}</span>`:""}</label><input id="pq" class="fi" placeholder="Rezept suchen oder eigenes Gericht eintippen" value="${esc(pe.q)}" autocomplete="off" enterkeyhint="done"><p class="meta" style="margin:4px 0 0">Eigenes Gericht: eintippen und „Fertig“ drücken. Für ein Rezept: in der Liste antippen.</p>
+<label class="lab">Gericht${nm?`: <span style="color:var(--green)">${esc(nm)}</span>`:""}</label>${pe.r&&R.some(x=>x.id===pe.r)?`<div class="peopen"><a class="btn" href="#r-${esc(pe.r)}" data-pclose>Rezept öffnen</a><a class="btn pri" href="#koch-${esc(pe.r)}" data-pclose>Kochen starten</a></div>`:""}<input id="pq" class="fi" placeholder="Rezept suchen oder eigenes Gericht eintippen" value="${esc(pe.q)}" autocomplete="off" enterkeyhint="done"><p class="meta" style="margin:4px 0 0">Eigenes Gericht: eintippen und „Fertig“ drücken. Für ein Rezept: in der Liste antippen.</p>
 <div class="plist" id="plist">${pickList()}</div><label class="lab" for="pnote">Notiz, z. B. Beilage</label><input id="pnote" class="fi" value="${esc(pe.note)}" placeholder="z. B. mit Kartoffelbrei">
-<p style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">${pe.r?`<a class="btn" href="#r-${pe.r}" data-pclose>Rezept öffnen</a>`:""}<button type="button" class="x" data-pclear>Planung löschen</button></p></div>`}
+<p style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="x" data-pclear>Planung löschen</button></p></div>`}
 async function savePlanDay(k,day){plan=Object.assign({},plan,{[k]:day});if(planCol){try{await planCol.doc(k).set(day)}catch(e){toast("Konnte nicht gespeichert werden")}}else{SS("rz-plan",plan)}if(location.hash==="#woche"&&!pe)week()}
 function closePe(save,clear){if(!pe)return;const nt=document.getElementById("pnote");if(nt)pe.note=nt.value;const qi=document.getElementById("pq");if(qi&&qi.value.trim()&&!pe.picked){pe.r=null;pe.txt=qi.value.trim()}const e=pe;pe=null;sh.hidden=true;sh.innerHTML="";document.body.style.overflow="";
 const day=Object.assign({},plan[e.k]||{});if(clear)delete day[e.s];else if(save){if(!e.r&&!e.txt.trim()){if(location.hash==="#woche")week();return}day[e.s]={r:e.r,txt:e.r?"":e.txt.trim().slice(0,80),note:String(e.note||"").trim().slice(0,80),who:e.who}}else{if(location.hash==="#woche")week();return}savePlanDay(e.k,day)}
