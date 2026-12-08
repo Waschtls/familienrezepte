@@ -10,6 +10,37 @@ const meta = (h: string, k: string) =>
   h.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]+content=["']([^"']*)["']`, "i"))?.[1] ??
   h.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${k}["']`, "i"))?.[1] ?? null;
 
+// Kochbuch-Daten der Website (Kategorie, Ernährung, Alter, Beliebtheit) aus dem Skript der Rezeptseite lesen.
+// Das Skript enthält ein JS-Array "{slug:\"…\",kat:…}"; es wird hier ohne eval in JSON umgewandelt.
+function jsToJson(src: string): string {
+  let out = "", inStr = false, esc = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (inStr) { out += c; if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') { inStr = true; out += c; continue; }
+    if (c === "!" && (src[i + 1] === "0" || src[i + 1] === "1")) { out += src[i + 1] === "0" ? "true" : "false"; i++; continue; }
+    const m = /^[A-Za-z_$][\w$]*(?=:)/.exec(src.slice(i, i + 40));
+    if (m && /[{,]/.test(out.trimEnd().slice(-1))) { out += '"' + m[0] + '"'; i += m[0].length - 1; continue; }
+    out += c;
+  }
+  return out;
+}
+async function cookbook(): Promise<{ list: unknown[]; kats: unknown[]; diets: unknown[] } | null> {
+  const r = await fetch(SITE + "/rezepte", { headers: { "User-Agent": UA } });
+  if (!r.ok) return null;
+  const srcs = [...(await r.text()).matchAll(/src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)].map((m) => m[1]);
+  for (const s of srcs) {
+    const t = await (await fetch(SITE + s, { headers: { "User-Agent": UA } })).text();
+    const a = t.indexOf("[{slug:");
+    if (a < 0 || !t.includes("beliebtheit:")) continue;
+    const b = t.indexOf("}],", a);
+    const list = JSON.parse(jsToJson(t.slice(a, b + 2)));
+    const grab = (marker: string) => { const i = t.indexOf(marker, b); if (i < 0) return []; const j = t.indexOf("}]", i); try { return JSON.parse(jsToJson(t.slice(i, j + 2))); } catch { return []; } };
+    return { list, kats: grab('[{id:"alle",label:'), diets: grab('[{id:"alle",label:"Alle",desc:') };
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const force = new URL(req.url).searchParams.get("force") === "1" && req.headers.get("x-cron") === "1";
@@ -48,8 +79,12 @@ Deno.serve(async (req) => {
   }
   const { data: have } = await admin.from("shared_docs").select("id").eq("col", "rezepte");
   const known = new Set((have ?? []).map((r: any) => r.id));
-  const fehlend = recipeSlugs.filter((s) => !known.has(s));
-  const report = { at: new Date().toISOString(), seiten: rows.length, rezepte_website: recipeSlugs.length, rezepte_fehlend: fehlend };
+  let cb: Awaited<ReturnType<typeof cookbook>> = null, cbErr: string | null = null;
+  try { cb = await cookbook(); } catch (e) { cbErr = String((e as Error).message ?? e); }
+  if (cb && cb.list.length) await admin.from("shared_docs").upsert({ col: "seiten_meta", id: "kochbuch", data: { at: new Date().toISOString(), ...cb }, updated_at: new Date().toISOString() });
+  const slugs = new Set([...recipeSlugs, ...((cb?.list ?? []) as any[]).map((x) => "ws-" + x.slug)]);
+  const fehlend = [...slugs].filter((s) => !known.has(s));
+  const report = { at: new Date().toISOString(), seiten: rows.length, rezepte_website: slugs.size, rezepte_fehlend: fehlend, kochbuch: cb ? cb.list.length : 0, kochbuch_fehler: cbErr };
   await admin.from("shared_docs").upsert({ col: "seiten_meta", id: "stand", data: report, updated_at: report.at });
   return json({ ok: true, ...report });
 });

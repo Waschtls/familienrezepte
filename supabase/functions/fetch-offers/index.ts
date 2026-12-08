@@ -80,13 +80,25 @@ async function dm(): Promise<Offer[]> {
       const price = Number(String(p.price).replace(/[^\d,]/g, "").replace(",", "."));
       if (!price) continue;
       seen.set("dm_" + p.dan, {
-        id: "dm_" + p.dan, chain: "dm", name: p.title, brand: p.brand || null, qty: null, price,
+        id: "dm_" + p.dan, chain: "dm", gtin: /^\d{8,14}$/.test(p.gtin) ? p.gtin : null, name: p.title, brand: p.brand || null, qty: null, price,
         cat: p.category || null, url: /^https:\/\//.test(p.appLink) ? p.appLink : null, img: null, gf: true,
         sellout: p.sellout === "true", from: null, until: null, status: "regular",
       });
     }
   }
   return [...seen.values()];
+}
+
+// Produktbilder für dm-Artikel: dm liefert keine Bilder, daher über die Barcode-Datenbank Open Food Facts (Lizenz CC BY-SA).
+// Je Lauf höchstens 40 neue Abfragen; bereits geprüfte Barcodes werden 14 Tage nicht erneut abgefragt.
+async function offImage(gtin: string): Promise<string | null> {
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${gtin}.json?fields=image_front_small_url,image_front_url`, { headers: { "User-Agent": UA + " (kontakt: waschtls-schmankerl.de)" }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const u = j?.product?.image_front_small_url || j?.product?.image_front_url || null;
+    return typeof u === "string" && /^https:\/\/images\.openfoodfacts\.org\//.test(u) ? u : null;
+  } catch { return null; }
 }
 
 Deno.serve(async (req) => {
@@ -102,6 +114,8 @@ Deno.serve(async (req) => {
   const prev = new Map((old ?? []).map((r: any) => [r.id, r.data]));
   const rows: { col: string; id: string; data: Offer }[] = [];
   const keep = new Set<string>();
+  let lookups = 0, found = 0;
+  const need: Offer[] = [];
 
   for (const [name, fn] of [["aldi", aldi], ["dm", dm]] as const) {
     try {
@@ -115,10 +129,21 @@ Deno.serve(async (req) => {
           o.prev = before && before !== o.price ? before : (p?.prev ?? null);
           o.drop = !!(o.prev && (o.price as number) < (o.prev as number));
           o.changed = before && before !== o.price ? report.at : (p?.changed ?? null);
+          // Bild aus vorherigem Lauf übernehmen oder (begrenzt) neu nachschlagen
+          o.img = p?.img ?? null; o.img_chk = p?.img_chk ?? null;
+          const stale = !o.img_chk || Date.now() - Date.parse(o.img_chk as string) > 14 * 864e5;
+          if (!o.img && o.gtin && stale && need.length < 40) need.push(o);
         }
         o.seen = report.at;
         rows.push({ col: "angebote", id: o.id as string, data: o }); keep.add(o.id as string);
       }
+      // Bilder parallel in Zehnergruppen holen (je max. 8 s), damit der Lauf kurz bleibt
+      for (let i = 0; i < need.length; i += 10) {
+        const part = need.slice(i, i + 10);
+        const imgs = await Promise.all(part.map((o) => offImage(o.gtin as string)));
+        part.forEach((o, k) => { lookups++; o.img = imgs[k]; o.img_chk = report.at; if (imgs[k]) found++; });
+      }
+      need.length = 0;
     } catch (e) {
       report[name + "_fehler"] = String((e as Error).message ?? e);
       for (const [id, d] of prev) if ((d as any)?.chain === name) keep.add(id); // bei Fehler alte Daten behalten
@@ -130,6 +155,7 @@ Deno.serve(async (req) => {
   }
   const gone = [...prev.keys()].filter((id) => !keep.has(id));
   if (gone.length) await admin.from("shared_docs").delete().eq("col", "angebote").in("id", gone);
+  report.bilder_abfragen = lookups; report.bilder_gefunden = found;
   await admin.from("shared_docs").upsert({ col: "angebote_meta", id: "stand", data: report, updated_at: new Date().toISOString() });
   return json({ ok: true, ...report, removed: gone.length });
 });
