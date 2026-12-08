@@ -23,6 +23,22 @@ Status: offen · geplant · umgesetzt · verworfen
 | 16 | Nährstoff-Tags (ballaststoff-/eisenreich, Pseudogetreide) + bayerische Saison-Karte | Rezepte | offen | kein Tracking pro Person |
 | 17 | Kochmodus (Bildschirm an, große Schritte, Timer) | Rezepte | offen | |
 | 18 | Datenexport (Rezepte/Liste als Datei) | Vertrauen | offen | |
-| 19 | Monetarisierung | Geschäft | in Recherche | Freemium/Haushalts-Abo, Kooperationen, Blog-Kopplung |
+| 19 | Monetarisierung | Geschäft | Konzept | Freemium/Haushalts-Abo, Kooperationen, Blog-Kopplung |
 
 Bewusst nicht: Steuer-Kosten-Tracker (DE nicht absetzbar), eigener Restaurantfinder, offene Community, Nährwert-/Symptom-Tracking pro Person, eigene Kinderkonten.
+
+## Monetarisierung & Positionierung (Stand 08.12.2026)
+
+Leitidee: Nicht „Rezept-App“, sondern Werkzeug für das ganze Umfeld des Kindes (Oma, Kita, Gastgeber, Babysitter). Das Umfeld nutzt kostenlos ohne Konto, der Eltern-Haushalt zahlt.
+
+| # | Idee | Bereich | Status | Notiz |
+|---|------|---------|--------|-------|
+| 20 | Gastgeber-Kit: ein Link für einladende Eltern mit 3 Regeln, einfachem Rezept und Einkaufsliste mit konkreten sicheren Produkten beim nächsten Aldi/dm inkl. Preis | Umfeld | offen | stärkster Hebel für Weiterverbreitung; erreicht Nicht-Zöliakie-Haushalte |
+| 21 | Website kostenlos, Werkzeug kostenpflichtig: jedes Blogrezept mit Knopf „In meine Woche“ → App | Website/App | offen | Planer + Liste gratis, Umfeld-Funktionen im Familien-Abo |
+| 22 | Schmankerl-Club (Mitgliedschaft statt reines App-Abo): App-Familienfunktionen + monatliches Rezeptpaket + Saisonplan + Kursrabatt | Geschäft | offen | über Paddle oder Steady |
+| 23 | Anlass-Pakete als Einmalkauf (Kindergeburtstag, Kita-Start, Urlaub mit Übersetzungskarten, Weihnachtsbäckerei) | Geschäft | offen | niedrige Hürde, natürliche Spitzen im Jahr |
+| 24 | Abo verschenken (Großeltern schenken der Familie das Jahr) | Geschäft | offen | passt zu Weihnachten/Geburtstag |
+| 25 | Glutenfrei-Preisindex aus den dm/Aldi-Daten als Presse-Thema (z. B. zum Zöliakie-Tag im Mai) | Marke | offen | Reichweite, kein Datenverkauf |
+| 26 | „Unser Sparzähler“: zeigt, wie viel die Familie durch Angebote/Preisvergleich bei glutenfreien Produkten gespart hat | App | offen | macht den Abo-Wert sichtbar; DE hat keine Zuschüsse wie Italien |
+| 27 | White-Label: dieselbe App-Technik für andere Allergie-/Diät-Creator (laktosefrei, Low-FODMAP, Histamin) | Geschäft | offen | einziger Weg aus der kleinen Nische heraus; später |
+| 28 | Gekennzeichnetes Marken-Sponsoring nur im Gastgeber-Kit / Anlass-Paketen, nie in Sicherheitslisten | Geschäft | offen | Marken zahlen für Reichweite in Nicht-Zöliakie-Haushalte |
