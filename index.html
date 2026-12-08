@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Waschtl’s Schmankerl</title>
 <meta name="description" content="Glutenfreie Familienrezepte, Wochenplan und Einkaufsliste">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waschtl’s Schmankerl">
+<meta property="og:title" content="Waschtl’s Schmankerl – die glutenfreie Familien-App">
+<meta property="og:description" content="Rezepte, Wochenplan, Einkaufsliste und Angebote – für Familien mit Zöliakie. Kostenlos, läuft auf iPhone, iPad und Android.">
+<meta property="og:url" content="https://waschtls.github.io/familienrezepte/">
+<meta property="og:image" content="https://waschtls.github.io/familienrezepte/icons/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -732,8 +742,9 @@ function showLogin(email,neu){gateShow(`<h1>${neu?"Konto anlegen":"Waschtl’s S
 <form id="g-pw" data-neu="${neu?1:""}"><label class="lab" for="g-email">E-Mail-Adresse</label><input id="g-email" class="fi" type="email" autocomplete="${neu?"username":"email"}" inputmode="email" required value="${esc(email||"")}" placeholder="name@beispiel.de">
 <label class="lab" for="g-pass" style="margin-top:12px">Passwort${neu?" (mind. 8 Zeichen)":""}</label><input id="g-pass" class="fi" type="password" autocomplete="${neu?"new-password":"current-password"}" required minlength="${neu?8:1}"><button class="btn pri">${neu?"Konto anlegen":"Anmelden"}</button></form>
 <button class="x" id="g-mode" style="margin-top:16px">${neu?"Ich habe schon ein Konto":"Noch kein Konto? Konto anlegen"}</button>`);gate.dataset.neu=neu?"1":""}
+const JCODE=(()=>{let c="";try{c=new URLSearchParams(location.search).get("c")||""}catch(e){}c=c.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);try{if(c)localStorage.setItem("rz-jc",c);else c=localStorage.getItem("rz-jc")||""}catch(e){}return c})();
 function showHousehold(){gateShow(`<h1>Euer Haushalt</h1><p>Lege einen Haushalt an oder tritt mit dem Code bei, den dir jemand aus der Familie gibt.</p>
-<form id="g-join"><label class="lab" for="g-jc">Beitrittscode</label><input id="g-jc" class="fi" autocapitalize="characters" autocomplete="off" maxlength="12" placeholder="z. B. 3F9A1C7B" style="letter-spacing:.12em"><button class="btn pri">Beitreten</button></form>
+<form id="g-join"><label class="lab" for="g-jc">Beitrittscode</label><input id="g-jc" value="${esc(JCODE)}" class="fi" autocapitalize="characters" autocomplete="off" maxlength="12" placeholder="z. B. 3F9A1C7B" style="letter-spacing:.12em"><button class="btn pri">Beitreten</button></form>
 <div class="or">oder</div>
 <form id="g-new"><label class="lab" for="g-hn">Neuer Haushalt</label><input id="g-hn" class="fi" maxlength="60" placeholder="z. B. Familie Müller"><button class="btn">Haushalt anlegen</button></form>`)}
 gate.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button");
@@ -883,7 +894,7 @@ planCol=db.collection("plan");plan={};planCol.onSnapshot(s=>{const np={};s.docs.
 famRef=db.doc("meta/familie");famRef.onSnapshot(d=>{const n=d.exists&&(d.data()||{}).names;const gs=d.exists&&(d.data()||{}).guests;const bz=d.exists&&(d.data()||{}).brotzeit;bzWho=typeof bz==="string"?bz.slice(0,40):null;try{SLOTS[2][1]=bzWho?"Brotzeit "+bzWho+" / Vorkochen":"Brotzeit / Vorkochen"}catch(x){}if(Array.isArray(gs))guests=gs.map(x=>String(x).slice(0,40));if(Array.isArray(n)&&n.length){fam=n.map(x=>String(x).slice(0,40));if(location.hash==="#woche"&&!pe&&!pq)week()}},()=>{});
 metaRef=db.doc("meta/zuordnung");metaRef.onSnapshot(d=>{if(d.exists){const m=(d.data()||{}).map;if(m&&typeof m==="object"){learned=Object.assign({},m);refresh()}}},()=>{});
 col.orderBy("t").onSnapshot(s=>{items=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(!s.metadata.fromCache){loaded=true;clearTimeout(timer)}sync="geteilt";refresh()},()=>{clearTimeout(timer);sync=navigator.onLine?"fehler":"offline";refresh()})}
-function hhBox(){if(!HH||!sb)return "";return `<div class="hhbox"><h3>Haushalt: ${esc(HH.name)}</h3><p class="meta" style="margin:0">Beitrittscode für weitere Familienmitglieder:</p><div class="code">${esc(HH.code)}</div><button class="btn pri" id="invite" style="margin:6px 0 4px">Einladung senden</button><p class="meta" style="margin:4px 0 12px">Schickt Link und Code per Nachricht, z. B. an Ali. Angemeldet als ${esc(HH.email||"")}.</p>
+function hhBox(){if(!HH||!sb)return "";return `<div class="hhbox"><h3>Haushalt: ${esc(HH.name)}</h3><p class="meta" style="margin:0">Beitrittscode für weitere Familienmitglieder:</p><div class="code">${esc(HH.code)}</div><button class="btn pri" id="invite" style="margin:6px 0 4px">Einladung senden</button> <button class="btn" id="recommend" style="margin:6px 0 4px">App weiterempfehlen</button><p class="meta" style="margin:4px 0 12px">Schickt Link und Code per Nachricht, z. B. an Ali. Angemeldet als ${esc(HH.email||"")}.</p>
 <label class="btn" for="imp" style="display:inline-flex">Daten importieren</label><input type="file" id="imp" accept="application/json,.json" hidden> <button class="btn" id="logout">Abmelden</button></div>`}
 const readText=f=>f.text?f.text():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsText(f)});
 async function importFile(file){let j;try{j=JSON.parse(await readText(file))}catch(e){toast("Die Datei ist kein gültiger Export");return}
@@ -893,7 +904,10 @@ if(!rows.length){toast("Nichts zu importieren");return}toast("Importiere "+rows.
 for(let i=0;i<rows.length;i+=200){const {error}=await sb.from("docs").upsert(rows.slice(i,i+200));if(error){toast("Import abgebrochen: "+error.message);return}}
 startData.sig=null;cloudDb.refreshAll();setTimeout(()=>location.reload(),900);toast(rows.length+" Einträge importiert")}
 app.addEventListener("change",e=>{if(e.target.id==="imp"&&e.target.files[0])importFile(e.target.files[0])});
-app.addEventListener("click",async e=>{if(e.target.id==="invite"){const url=location.origin+location.pathname;const text=`Komm in unseren Haushalt „${HH.name}“ in der App „Waschtl’s Schmankerl“.\n\n1. Diesen Link in Safari öffnen: ${url}\n2. Teilen → „Zum Home-Bildschirm“\n3. Konto anlegen, dann „Mit Code beitreten“\n\nBeitrittscode: ${HH.code}`;
+app.addEventListener("click",async e=>{if(e.target.id==="recommend"){const url=location.origin+location.pathname;const text="Kennst du schon „Waschtl’s Schmankerl“? Glutenfreie Rezepte, Wochenplan und Einkaufsliste für Familien – kostenlos, für iPhone, iPad und Android.";
+if(navigator.share){try{await navigator.share({title:"Waschtl’s Schmankerl",text,url})}catch(x){}return}
+try{await navigator.clipboard.writeText(text+" "+url);toast("Link kopiert – jetzt in WhatsApp einfügen")}catch(x){toast(url)}return}
+if(e.target.id==="invite"){const url=location.origin+location.pathname+"?c="+encodeURIComponent(HH.code);const text=`Komm in unseren Haushalt „${HH.name}“ in der App „Waschtl’s Schmankerl“: ${url}\n\nSo kommt die App auf den Startbildschirm:\niPhone/iPad: Link in Safari öffnen → Teilen → „Zum Home-Bildschirm“\nAndroid: Link in Chrome öffnen → Menü ⋮ → „App installieren“\n\nDann Konto anlegen – der Beitrittscode ${HH.code} ist schon eingetragen.`;
 if(navigator.share){try{await navigator.share({title:"Waschtl’s Schmankerl",text})}catch(x){}return}
 try{await navigator.clipboard.writeText(text);toast("Einladung kopiert – jetzt in eine Nachricht einfügen")}catch(x){toast("Code: "+HH.code)}return}
 if(e.target.id==="logout"){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Wirklich abmelden?";return}try{await sb.auth.signOut()}catch(x){}try{Object.keys(localStorage).filter(k=>k.startsWith("rz-c-")||k==="rz-hh").forEach(k=>localStorage.removeItem(k))}catch(x){}location.hash="";location.reload()}});
