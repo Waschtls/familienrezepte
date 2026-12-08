@@ -486,6 +486,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
 .thm .seg{margin:10px 0 0;grid-template-columns:repeat(3,1fr)}
 .fam{padding:16px;border-radius:18px;margin-top:16px}.fam h3{margin-top:0}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 6px}
+.ftile{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.ftile b{font:700 14px var(--fb)}.ftile small{font:600 11.5px var(--fb);color:var(--muted)}
+.fdot{width:22px;height:6px;border-radius:3px}
+.ortf{display:flex;gap:8px;margin-top:8px}.ortf .fi{flex:1}
 </style>
 </head>
 <body>
@@ -783,7 +788,7 @@ return `<article class="ocard${o.chain==="dm"?" dm":""}"><div class="oimg">${img
 function offers(){if(!sb){app.innerHTML=`<div class="wrap top"><h1>Angebote</h1><div class="empty">Angebote gibt es in der eigenen App mit Anmeldung.</div></div>`;return}
 if(!OFF)offLoad();else offLoad();
 const L=(OFF&&OFF.list)||[];const aldi=L.filter(o=>o.chain==="aldi"),dmL=L.filter(o=>o.chain==="dm");
-const tabs=[["euch","Für euch"],["aldi","Prospekt"],["gf","Glutenfrei"]];
+const tabs=[["euch","Für euch"],["aldi","Prospekte"],["gf","Glutenfrei"]];
 let body="";
 if(!OFF){body=`<div class="ibusy"><span class="spin"></span><span class="meta">Angebote werden geladen …</span></div>`}
 else if(OST.tab==="euch"){
@@ -801,7 +806,7 @@ else if(OST.tab==="aldi"){
  const cats=[...new Set(aldi.map(o=>o.cat||"overig"))].sort((a,b)=>(OCAT[a]||a).localeCompare(OCAT[b]||b,"de"));
  const q=norm(OST.q||"");const list=aldi.filter(o=>(OST.cat==="alle"||(o.cat||"overig")===OST.cat)&&(!q||norm(o.name+" "+(o.brand||"")).includes(q)));
  const groups=[...new Set(list.map(o=>o.from||""))].sort();
- body=`<input id="oq" class="fi search" type="search" placeholder="Im Prospekt suchen" value="${esc(OST.q)}" aria-label="Aldi-Angebote durchsuchen">
+ body=`${flyerTiles()}<h2 class="osec">Aldi Süd zum Übernehmen<small>${aldi.length}</small></h2><input id="oq" class="fi search" type="search" placeholder="Aldi-Angebote durchsuchen" value="${esc(OST.q)}" aria-label="Aldi-Angebote durchsuchen">
  <div class="chips"><button class="chip" data-ocat="alle" aria-pressed="${OST.cat==="alle"}">Alle ${aldi.length}</button>${cats.map(c=>`<button class="chip" data-ocat="${esc(c)}" aria-pressed="${OST.cat===c}">${esc(OCAT[c]||c)}</button>`).join("")}</div>
  ${groups.map(g=>{const l=list.filter(o=>(o.from||"")===g);return `<h2 class="osec">${g?"Ab "+odate(g):"Aktuell"}<small>${l.length}</small></h2><div class="ogrid">${l.map(o=>ocard(o)).join("")}</div>`}).join("")||'<p class="meta">Nichts gefunden.</p>'}`}
 else{
@@ -827,6 +832,14 @@ const dark=t==="dunkel"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)")
 themeApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeApply)}catch(e){}
 function themeBox(){const t=themeGet();return `<div class="fam thm"><h3>Darstellung</h3><div class="seg" role="radiogroup" aria-label="Darstellung">${[["hell","Hell"],["dunkel","Dunkel"],["auto","Wie iPhone"]].map(([k,l])=>`<button role="radio" data-theme-set="${k}" aria-selected="${t===k}" aria-checked="${t===k}">${l}</button>`).join("")}</div></div>`}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-theme-set]");if(!b)return;try{localStorage.setItem("rz-theme",b.dataset.themeSet)}catch(x){}themeApply();if(location.hash==="#woche")week()});
+
+const FLY=[["ALDI SÜD","ALDI-SUeD","p-r90","#1f5aa6"],["Lidl","Lidl","p-r74","#0050aa"],["REWE","REWE","p-r101","#cc071e"],["EDEKA","EDEKA","p-r107","#f3c300"],["Netto","Netto-Marken-Discount","p-r9","#e3001b"],["Penny","Penny-Markt","p-r75","#cd1414"],["Kaufland","Kaufland","p-r2801","#e10915"],["Alnatura","Alnatura","p-r17","#6a9a1f"],["Biomärkte","Biomaerkte","p-c8","#4a7a3a"]];
+function ortGet(){try{return localStorage.getItem("rz-ort")||"Augsburg"}catch(e){return "Augsburg"}}
+function ortSlug(o){return String(o).trim().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"Augsburg"}
+function flyerTiles(){const o=ortSlug(ortGet());return `<h2 class="osec">Prospekte durchblättern</h2><p class="meta">Öffnet den aktuellen Prospekt für <b>${esc(ortGet())}</b> bei kaufDA. <button class="x" id="ortset">Ort ändern</button></p>
+<div class="fgrid">${FLY.map(([n,sl,id,c])=>`<a class="ftile" href="https://www.kaufda.de/${encodeURIComponent(o)}/${sl}/${id}" target="_blank" rel="noopener"><span class="fdot" style="background:${c}"></span><b>${esc(n)}</b><small>Prospekt ↗</small></a>`).join("")}</div>`}
+app.addEventListener("click",e=>{if(e.target.id!=="ortset")return;const b=e.target;const box=b.closest("p");box.innerHTML=`<form id="ortf" class="ortf"><input id="orti" class="fi" value="${esc(ortGet())}" aria-label="Ort für Prospekte" autocomplete="address-level2"><button class="btn pri">Übernehmen</button></form>`;document.getElementById("orti").focus()});
+app.addEventListener("submit",e=>{if(e.target.id!=="ortf")return;e.preventDefault();const v=document.getElementById("orti").value.trim();if(v){try{localStorage.setItem("rz-ort",v)}catch(x){}}offers()});
 function startCloud(h){gate.hidden=true;gate.innerHTML="";const db=makeDb(sb,h.id);cloudDb=db;startData(db)}
 function startData(db){const col=db.collection("einkauf");dbc=col;items=[];sync="laden";refresh();
 const timer=setTimeout(()=>{if(!loaded){sync="wartet";refresh()}},10000);
