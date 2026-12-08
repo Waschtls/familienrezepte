@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Waschtl’s Schmankerl</title>
 <meta name="description" content="Glutenfreie Familienrezepte, Wochenplan und Einkaufsliste">
-<meta name="theme-color" content="#1f6b47">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schmankerl">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192-w.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-w.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, warm family kitchen with a premium finish
    IDEA a well-kept recipe box: cream paper, basil-green tabs, paprika accents
@@ -403,6 +403,87 @@ body.noscroll{overflow:hidden}
 .slot.next .sl{color:var(--accent)}
 .tp.next{box-shadow:inset 0 0 0 2.5px var(--accent),var(--sh-1)}
 .tp.next small{color:var(--accent)}
+/* B v1 – clean editorial (Entwurf B) */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101412);--surface:light-dark(#ffffff,#171c19);--panel:light-dark(#f2f5f3,#202622);
+--ink:light-dark(#15231b,#eef2ef);--muted:light-dark(#5d6f65,#a3b1a9);--line:light-dark(#e5eae7,#2a312d);
+--green:light-dark(#1a3a2a,#a7d8bb);--brand:#1a3a2a;--brand-deep:#1a3a2a;--on-pri:light-dark(#ffffff,#0f1d15);
+--accent:light-dark(#007cb0,#5cbde8);--saffron:#e9c46a;--gold:#e9c46a;
+--sh-1:none;--sh-2:0 10px 30px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.5));
+--fd:"Libre Baskerville",Georgia,"Times New Roman",serif;--fb:Inter,system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb)}
+h1,h2,h3,.cath,.sec h2,.osec{font-family:var(--fd);font-weight:700;letter-spacing:-.005em;font-variation-settings:normal}
+/* header */
+.whead{padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:6px;position:relative}
+.wm{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--green)}
+.wm1{font:700 26px/1 var(--fd);letter-spacing:.07em}
+.wm2{width:118px;height:3px;border-radius:2px;background:var(--gold)}
+.wm3{font:600 10.5px var(--fb);letter-spacing:.42em;margin-right:-.42em;color:var(--muted)}
+.wdate{display:flex;justify-content:space-between;margin-top:20px;font:600 13px var(--fb);color:var(--muted)}
+.whead .addr{position:absolute;right:max(5vw,16px);top:calc(env(safe-area-inset-top,0px) + 18px)}
+/* cover */
+.cover{margin:10px max(5vw,16px) 0;height:clamp(240px,44vh,380px);border-radius:22px;background:var(--brand);box-shadow:none}
+.cover:not(.hasimg) .cpic{display:none}
+.cover:not(.hasimg){height:auto;min-height:200px}
+.cgrad{background:linear-gradient(180deg,rgba(10,24,17,0) 45%,rgba(10,24,17,.72) 100%)}
+.cover:not(.hasimg) .cgrad{display:none}
+.kick{color:var(--gold);letter-spacing:.12em}
+.ctext h2{font:700 clamp(28px,7.5vw,40px)/1.12 var(--fd);letter-spacing:-.01em;margin:8px 0 8px;font-variation-settings:normal}
+.ctext p{font-weight:600}
+.cover .cpic img{transition:none}
+/* today strip */
+.tstrip{gap:12px;margin:14px 0 18px}
+.tp{background:none;box-shadow:none;border-radius:0;border-top:2px solid var(--line);padding:9px 0 0;min-height:0}
+.tp.next{box-shadow:none;border-top-color:var(--accent)}
+.tp:not(.on) span{color:var(--muted)}
+.tp small{letter-spacing:.08em}
+/* search + chips */
+.search{box-shadow:inset 0 0 0 1px var(--line);background-color:var(--panel)}
+.search:focus{background-color:var(--surface)}
+.chip{box-shadow:inset 0 0 0 1px var(--line);background:var(--surface)}
+.chip[aria-pressed=true]{background:var(--green);color:var(--on-pri)}
+/* rails + cards */
+.rowh .cath{font-size:22px;margin:0 0 12px}
+.cath small,.osec small{font-family:var(--fb)}
+.rail{gap:12px}
+.card.bcard{flex:0 0 clamp(148px,42vw,190px);display:flex;flex-direction:column;gap:2px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--ink);text-decoration:none;scroll-snap-align:start;overflow:visible}
+.mgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:16px 12px}
+.mgrid .card.bcard{flex:none}
+.bpic{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--panel);margin-bottom:6px}
+.bpic img{width:100%;height:100%;object-fit:cover;display:block}
+.mono{position:absolute;inset:0;display:grid;place-items:center;font:700 56px var(--fd);color:color-mix(in srgb,var(--green) 22%,transparent)}
+.bcard h3{font:600 14.5px/1.3 var(--fb);margin:0;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bsub{font:500 12.5px var(--fb);color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.card.bcard{transition:opacity .2s}.card.bcard:active{opacity:.7}}
+@media(min-width:900px){.card.bcard{flex-basis:200px}}
+/* detail */
+.dhero{background:var(--brand);height:clamp(300px,50vh,480px)}
+.dhero:not(.hasimg){height:auto;min-height:calc(env(safe-area-inset-top,0px) + 260px)}
+.dhero:not(.hasimg) .dpic,.dhero:not(.hasimg) .dgrad{display:none}
+.dhero:not(.hasimg) .dtitle{position:relative;padding-top:calc(env(safe-area-inset-top,0px) + 84px)}
+.dgrad{background:linear-gradient(180deg,rgba(10,24,17,.18) 0%,rgba(10,24,17,0) 25%,rgba(10,24,17,0) 45%,rgba(10,24,17,.75) 100%)}
+.dtitle h1{font:700 clamp(30px,8vw,46px)/1.1 var(--fd);letter-spacing:-.01em;font-variation-settings:normal}
+.dmeta span{background:rgba(255,255,255,.14);box-shadow:none}
+.dbody{border-radius:24px 24px 0 0;margin-top:-22px}
+/* surfaces: lines instead of shadows */
+.day,.ocard,.empty,.shop>ul.ing,.shop details ul.ing,.fam,.hhbox{box-shadow:none;border:1px solid var(--line);background:var(--surface)}
+.day.today{box-shadow:none;border:1.5px solid var(--green)}
+.slot.on{background:var(--panel);box-shadow:none}
+.slot.next{box-shadow:inset 0 0 0 2px var(--accent)!important}
+.btn{box-shadow:inset 0 0 0 1px var(--line)}
+.btn.pri,.oadd{background:var(--green);color:var(--on-pri);box-shadow:none}
+.ico{background:var(--panel)!important;box-shadow:none}
+.ico svg g{filter:none}
+.kwc.act{background:var(--green);color:var(--on-pri)}
+.warn{box-shadow:none}
+/* tab bar: flat */
+.tab{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:none;border-top:1px solid var(--line)}
+.tab a{background:none!important;border-radius:0}
+.tab a[aria-current=page]{color:var(--green)}
+.cnt{background:var(--accent)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
 </style>
 </head>
 <body>
@@ -453,11 +534,11 @@ function cleanR(r){const c=x=>typeof x==="string"?x.replace(/[<>]/g,""):x;const 
 const o=Object.assign({},r,{t:c(r.t),lead:c(r.lead||""),unit:c(r.unit||""),cat:c(r.cat||"Hauptgericht"),srcn:c(r.srcn||""),s:arr(r.s),c:arr(r.c),p:arr(r.p),tags:Array.isArray(r.tags)?r.tags:[],
 g:Array.isArray(r.g)?r.g.map(g=>[c(g[0]),Array.isArray(g[1])?g[1].map(it=>it.map(c)):[]]):[]});
 o.tint=/^#[0-9a-fA-F]{6}$/.test(r.tint||"")?r.tint:"#f0b98f";o.art=ART[r.art]?r.art:"pot";o.src=safeUrl(r.src);o.img=safeUrl(r.img)&&/^https:/.test(r.img)?r.img:null;return o}
-function pic(r){return r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:(ART[r.art]||ART.pot).replace("xMidYMid slice","xMidYMid meet")}
+function pic(r){return r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="mono" aria-hidden="true">${esc(String(r.t||"?").trim().charAt(0))}</span>`}
 function card(r){const b=[r.freeze?"Einfrierbar":"",r.box==="ja"||r.box==="kalt ja"?"Brotzeit":"",r.imported?"Importiert":""].filter(Boolean);
-return `<a class="card mcard${r.img?" hasimg":""}" href="#r-${esc(r.id)}" style="--tint:${r.tint}"><div class="mpic">${pic(r)}</div><span class="mtime">${r.min} Min</span><div class="mov"><h3>${esc(r.t)}</h3><span class="msub">${esc(r.base+" "+r.unit)}${b.length?" · "+esc(b.join(" · ")):""}</span></div></a>`}
-function featured(){const d=new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
-for(const [s,l] of [["abend","Heute Abend"],["mittag","Heute Mittag"],["brotzeit","Brotzeit heute"]]){const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);if(r)return [r,l]}
+return `<a class="card bcard${r.img?" hasimg":""}" href="#r-${esc(r.id)}"><div class="bpic">${pic(r)}</div><h3>${esc(r.t)}</h3><span class="bsub">${r.min} Min${b.length?" · "+esc(b.join(" · ")):""}</span></a>`}
+function featured(){const d=new Date(),NX=nextMeal(),SL={mittag:"Mittag",abend:"Abend",brotzeit:"Brotzeit"};const pn=(typeof plan==="object"&&plan&&plan[NX.k])||{};const en=pn[NX.s];const rn=en&&en.r&&R.find(x=>x.id===en.r);if(rn)return [rn,"Als Nächstes · "+SL[NX.s]];
+const k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};for(const [s,l] of [["abend","Heute Abend"],["mittag","Heute Mittag"],["brotzeit","Brotzeit heute"]]){const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);if(r)return [r,l]}
 const pool=R.filter(r=>r.cat==="Hauptgericht");const list=pool.length?pool:R;if(!list.length)return [null,""];
 const n=Math.floor(d.getTime()/864e5);return [list[n%list.length],"Idee für heute"]}
 function cover(){const [r,l]=featured();if(!r)return "";
@@ -466,7 +547,9 @@ function tstrip(){try{const NXH=nextMeal();const d=NXH.s==="brotzeit"&&NXH.k!==i
 return `<div class="tstrip">${[["mittag","Mittag"],["abend","Abend"],["brotzeit","Brotzeit"]].map(([s,l])=>{const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);const nm=slotName(e);
 const nx=NXH.k===k&&NXH.s===s;return `<a class="tp${nm?" on":""}${nx?" next":""}" href="${r?"#r-"+esc(r.id):"#woche"}"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("")}</div>`}catch(e){return ""}}
 function home(){const imp=R.some(r=>r.imported);const FF=imp?[...F,["importiert","Importiert"]]:F;
-app.innerHTML=`<header class="mhead wrap"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>${hello()} · ${R.length} Rezepte</small></span></div>${IMPORT_ON&&sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}</header>
+const now=new Date();const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+app.innerHTML=`<header class="whead wrap"><div class="wm" role="img" aria-label="Waschtl’s Schmankerl"><span class="wm1">WASCHTL’S</span><span class="wm2"></span><span class="wm3">SCHMANKERL</span></div>${IMPORT_ON&&sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}
+<div class="wdate"><span>${WD[now.getDay()]}, ${now.getDate()}. ${MON[now.getMonth()]}</span><span>${hello()}</span></div></header>
 ${cover()}<div class="wrap">${tstrip()}
 <input id="q" class="fi search" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen">
 <div class="chips">${FF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.filter===k}">${l}</button>`).join("")}</div><div id="grid"></div></div>`;grid()}
