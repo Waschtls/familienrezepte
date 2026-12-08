@@ -1,0 +1,9 @@
+# Ideen-Sammlung Waschtl's Schmankerl
+
+Hier landen Ideen, sobald sie im Chat kommen. Umgesetzt wird gebündelt.
+Status: offen · geplant · umgesetzt · verworfen
+
+| # | Idee | Bereich | Status | Notiz |
+|---|------|---------|--------|-------|
+| 1 | KI-Rezeptimport per Link/Foto wieder einschalten | Rezepte | geparkt | Funktion fertig, braucht ANTHROPIC_API_KEY |
+| 2 | Edeka-Angebote | Angebote | verworfen | keine offene Schnittstelle, AGB |
