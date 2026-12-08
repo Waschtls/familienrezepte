@@ -484,6 +484,8 @@ h1,h2,h3,.cath,.sec h2,.osec{font-family:var(--fd);font-weight:700;letter-spacin
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
+.thm .seg{margin:10px 0 0;grid-template-columns:repeat(3,1fr)}
+.fam{padding:16px;border-radius:18px;margin-top:16px}.fam h3{margin-top:0}
 </style>
 </head>
 <body>
@@ -817,6 +819,14 @@ if(t.dataset.ocat){OST.cat=t.dataset.ocat;offers();return}
 if(t.dataset.oadd){const o=((OFF&&OFF.list)||[]).find(x=>x.id===t.dataset.oadd);if(!o||OST.added[o.id])return;
 addItems([{n:(o.brand&&o.chain==="aldi"?o.name:o.name).slice(0,80),a:o.qty||"",s:o.chain==="dm"?"dm":"aldi",p:"angebot",d:(euro(o.price)+(o.chain==="aldi"&&o.from?" · ab "+odate(o.from):"")).trim(),done:false,gf:!!o.gf,t:Date.now()}]).then(r=>{if(r){OST.added[o.id]=1;toast("Auf der Einkaufsliste");if(location.hash==="#angebote")offers()}})}});
 app.addEventListener("input",e=>{if(e.target.id==="oq"){OST.q=e.target.value;OST.qf=1;offers()}});
+
+/* ---------- Darstellung hell/dunkel ---------- */
+function themeGet(){try{return localStorage.getItem("rz-theme")||"hell"}catch(e){return "hell"}}
+function themeApply(){const t=themeGet();const cs=t==="dunkel"?"dark":t==="auto"?"light dark":"light";document.documentElement.style.colorScheme=cs;
+const dark=t==="dunkel"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#101412":"#ffffff")}
+themeApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeApply)}catch(e){}
+function themeBox(){const t=themeGet();return `<div class="fam thm"><h3>Darstellung</h3><div class="seg" role="radiogroup" aria-label="Darstellung">${[["hell","Hell"],["dunkel","Dunkel"],["auto","Wie iPhone"]].map(([k,l])=>`<button role="radio" data-theme-set="${k}" aria-selected="${t===k}" aria-checked="${t===k}">${l}</button>`).join("")}</div></div>`}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-theme-set]");if(!b)return;try{localStorage.setItem("rz-theme",b.dataset.themeSet)}catch(x){}themeApply();if(location.hash==="#woche")week()});
 function startCloud(h){gate.hidden=true;gate.innerHTML="";const db=makeDb(sb,h.id);cloudDb=db;startData(db)}
 function startData(db){const col=db.collection("einkauf");dbc=col;items=[];sync="laden";refresh();
 const timer=setTimeout(()=>{if(!loaded){sync="wartet";refresh()}},10000);
@@ -881,7 +891,7 @@ app.innerHTML=`<div class="wrap top"><h1>Wochenplan</h1><div class="kws" id="kws
 <div class="days">${days.map((d,i)=>{const k=iso(d);const p=plan[k]||{};return `<section class="day${today===k?" today":""}"><h3>${DN[i]} <small>${fmtD(d)}</small></h3>${SLOTS.map(([s,l])=>{const e=p[s];const nm=slotName(e);const nx=NX.k===k&&NX.s===s;return `<button class="slot${nm?" on":""}${nx?" next":""}" data-slot="${k}|${s}|${i}"><span class="sl">${nx?"Als Nächstes · ":""}${l}</span><span class="sn">${nm?esc(nm):"+ planen"}</span>${nm?`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`:""}</button>`}).join("")}</section>`}).join("")}</div>
 <p style="margin-top:20px"><button class="btn pri" id="wkshop">Zutaten dieser Woche auf die Einkaufsliste</button></p>
 <p class="meta">Portionen richten sich nach der Zahl der Mitesser. Rezepte in Stück (Brötchen, Kuchen) kommen einmal in der Originalmenge auf die Liste.</p>
-<div class="fam"><h3>Familie und Gäste</h3><form id="famf"><label class="lab" for="famin">Familie (wird standardmäßig ausgewählt)</label><input id="famin" class="fi" value="${esc(fam.join(", "))}"><label class="lab" for="guestin">Gäste, in Klammern die Personenzahl für die Portionen</label><input id="guestin" class="fi" value="${esc(guests.join(", "))}"><button class="btn">Speichern</button></form></div>${hhBox()}</div>`;const a=document.querySelector(".kwc.act");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}}
+<div class="fam"><h3>Familie und Gäste</h3><form id="famf"><label class="lab" for="famin">Familie (wird standardmäßig ausgewählt)</label><input id="famin" class="fi" value="${esc(fam.join(", "))}"><label class="lab" for="guestin">Gäste, in Klammern die Personenzahl für die Portionen</label><input id="guestin" class="fi" value="${esc(guests.join(", "))}"><button class="btn">Speichern</button></form></div>${hhBox()}${themeBox()}</div>`;const a=document.querySelector(".kwc.act");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}}
 function openPe(k,s,i){const e=(plan[k]||{})[s]||{};pe={k,s,i:+i,r:e.r||null,txt:e.txt||"",note:e.note||"",who:Array.isArray(e.who)?[...e.who]:(s==="brotzeit"?BZ():[...fam]),q:""};renderPe();sh.hidden=false;document.body.style.overflow="hidden"}
 function pickList(){const q=norm(pe.q);let l=R.filter(r=>!q||norm(r.t).includes(q));if(pe.s==="brotzeit")l=[...l.filter(r=>r.box==="ja"||r.box==="kalt ja"),...l.filter(r=>!(r.box==="ja"||r.box==="kalt ja"))];else l=[...l.filter(r=>r.cat==="Hauptgericht"),...l.filter(r=>r.cat!=="Hauptgericht")];
 return l.slice(0,q?12:8).map(r=>`<button type="button" class="pick${pe.r===r.id?" sel":""}" data-pick="${r.id}">${icon(r.t)}<span>${esc(r.t)}<small>${r.min} Min · ${r.cat}</small></span></button>`).join("")+(pe.q.trim()?`<button type="button" class="pick" data-own>➕ Eigenes Gericht: „${esc(pe.q.trim())}“</button>`:"")}
