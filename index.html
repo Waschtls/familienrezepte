@@ -398,6 +398,11 @@ body.noscroll{overflow:hidden}
 .oadd.on{background:var(--panel);color:var(--green);box-shadow:none;font-size:18px}
 .ofoot{margin:22px 0 8px;font-size:12px}
 
+/* NEXT v1 */
+.slot.next{box-shadow:inset 0 0 0 2.5px var(--accent),0 6px 18px -8px color-mix(in srgb,var(--accent) 60%,transparent)!important;border-color:transparent!important}
+.slot.next .sl{color:var(--accent)}
+.tp.next{box-shadow:inset 0 0 0 2.5px var(--accent),var(--sh-1)}
+.tp.next small{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -457,9 +462,9 @@ const pool=R.filter(r=>r.cat==="Hauptgericht");const list=pool.length?pool:R;if(
 const n=Math.floor(d.getTime()/864e5);return [list[n%list.length],"Idee für heute"]}
 function cover(){const [r,l]=featured();if(!r)return "";
 return `<a class="cover${r.img?" hasimg":""}" href="#r-${esc(r.id)}" style="--tint:${r.tint}"><div class="cpic">${pic(r)}</div><div class="cgrad"></div><div class="ctext"><span class="kick">${l}</span><h2>${esc(r.t)}</h2><p>${r.min} Min · ${esc(r.base+" "+r.unit)}${r.freeze?" · einfrierbar":""}</p></div></a>`}
-function tstrip(){try{const d=new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
+function tstrip(){try{const NXH=nextMeal();const d=NXH.s==="brotzeit"&&NXH.k!==iso(new Date())?new Date(NXH.k+"T12:00:00"):new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
 return `<div class="tstrip">${[["mittag","Mittag"],["abend","Abend"],["brotzeit","Brotzeit"]].map(([s,l])=>{const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);const nm=slotName(e);
-return `<a class="tp${nm?" on":""}" href="${r?"#r-"+esc(r.id):"#woche"}"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("")}</div>`}catch(e){return ""}}
+const nx=NXH.k===k&&NXH.s===s;return `<a class="tp${nm?" on":""}${nx?" next":""}" href="${r?"#r-"+esc(r.id):"#woche"}"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("")}</div>`}catch(e){return ""}}
 function home(){const imp=R.some(r=>r.imported);const FF=imp?[...F,["importiert","Importiert"]]:F;
 app.innerHTML=`<header class="mhead wrap"><div class="brand"><span class="mk"><svg viewBox="140 20 360 490" aria-hidden="true"><path d="M246 460C202 430 172 396 172 342 172 200 258 104 320 42c62 62 148 158 148 300 0 54-30 88-74 118" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linejoin="round"/><path d="M320 108 410 320 351.7 460 288.3 460 230 320z" fill="#007cb0"/><rect x="136" y="488" width="368" height="8" rx="4" fill="#e9c46a"/></svg></span><span>Waschtl’s Schmankerl<small>${hello()} · ${R.length} Rezepte</small></span></div>${IMPORT_ON&&sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}</header>
 ${cover()}<div class="wrap">${tstrip()}
@@ -766,9 +771,11 @@ let lock=null;
 function wakeInit(){const b=document.getElementById("wake");if(!b||!("wakeLock" in navigator))return;b.hidden=false;b.textContent=lock?"Bildschirm bleibt an ✓":"Bildschirm anlassen";
 b.onclick=async()=>{try{if(lock){await lock.release();lock=null}else{lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null;wakeInit()})}}catch(e){b.textContent="Hier nicht verfügbar";b.disabled=true;return}wakeInit()}}
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,1800)}
-function route(){const h=location.hash.slice(1);const r=h.startsWith("r-")&&R.find(x=>x.id===h.slice(2));
+function nextMeal(){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<13*60+30)return {k:iso(n),s:"mittag"};if(m<20*60)return {k:iso(n),s:"abend"};const t=new Date(n);t.setDate(n.getDate()+1);return {k:iso(t),s:"brotzeit"}}
+let lastH=null;
+function route(){const h=location.hash.slice(1);const enterWeek=h==="woche"&&lastH!=="woche";lastH=h;if(enterWeek){const nm=nextMeal();wk=Math.round((new Date(isoMon(nm.k)+"T12:00:00")-monday(0))/6048e5)}const r=h.startsWith("r-")&&R.find(x=>x.id===h.slice(2));
 badge();const cur=h==="einkauf"?"t2":h==="woche"?"t3":h==="angebote"?"t4":"t1";["t1","t2","t3","t4"].forEach(t=>document.getElementById(t).setAttribute("aria-current",t===cur?"page":"false"));
-if(h==="einkauf")shop();else if(h==="woche")week();else if(h==="angebote")offers();else if(r)detail(r);else home()}
+if(h==="einkauf")shop();else if(h==="woche"){week();if(enterWeek)setTimeout(()=>{const x=document.querySelector(".slot.next");if(x&&x.scrollIntoView)try{x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},60)}else if(h==="angebote")offers();else if(r)detail(r);else home()}
 const sh=document.getElementById("sheet");
 const FAM_DEF=["Ich"];const GUEST_DEF=["Oma (1)","Freunde (2)"];let bzWho=null;const BZ=()=>bzWho&&fam.includes(bzWho)?[bzWho]:[...fam];
 let guests=LS("rz-guests")||GUEST_DEF,fam=LS("rz-fam")||FAM_DEF,plan=LS("rz-plan")||{},planCol=null,famRef=null,wk=0,pe=null;
@@ -783,12 +790,12 @@ const fmtD=d=>d.getDate()+"."+(d.getMonth()+1)+".";
 function kw(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function weekDays(){const m=monday(wk);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
 function slotName(e){if(!e)return "";const r=e.r&&R.find(x=>x.id===e.r);const b=r?r.t:String(e.txt||"");return b?b+(e.note?" · "+String(e.note):""):""}
-function week(){const days=weekDays();const today=iso(new Date());
+function week(){const days=weekDays();const today=iso(new Date());const NX=nextMeal();
 const cm=monday(0);const offs=new Set([-1,0,1,2,3]);Object.keys(plan).forEach(k=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&Object.keys(plan[k]||{}).length){offs.add(Math.round((new Date(isoMon(k)+"T12:00:00")-cm)/6048e5))}});offs.add(wk);
 const hist=[...offs].sort((a,b)=>a-b).map(o=>{const m=monday(o);const n=[...Array(7)].reduce((c,_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return c+Object.keys(plan[iso(d)]||{}).length},0);return `<button class="kwc${o===wk?" act":""}${o===0?" now":""}" data-wkset="${o}"><b>KW ${kw(m)}</b><small>${fmtD(m)}${n?` · ${n} geplant`:""}</small></button>`}).join("");
 app.innerHTML=`<div class="wrap top"><h1>Wochenplan</h1><div class="kws" id="kws">${hist}</div><div class="wkbar"><button class="btn" data-wk="-1" aria-label="Vorige Woche">‹</button><strong>KW ${kw(days[0])} · ${fmtD(days[0])} – ${fmtD(days[6])}</strong><button class="btn" data-wk="1" aria-label="Nächste Woche">›</button></div>
 <p class="sync">${planCol?"Gemeinsamer Plan für euren Haushalt.":"Nur auf diesem Gerät gespeichert."}</p>
-<div class="days">${days.map((d,i)=>{const k=iso(d);const p=plan[k]||{};return `<section class="day${today===k?" today":""}"><h3>${DN[i]} <small>${fmtD(d)}</small></h3>${SLOTS.map(([s,l])=>{const e=p[s];const nm=slotName(e);return `<button class="slot${nm?" on":""}" data-slot="${k}|${s}|${i}"><span class="sl">${l}</span><span class="sn">${nm?esc(nm):"+ planen"}</span>${nm?`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`:""}</button>`}).join("")}</section>`}).join("")}</div>
+<div class="days">${days.map((d,i)=>{const k=iso(d);const p=plan[k]||{};return `<section class="day${today===k?" today":""}"><h3>${DN[i]} <small>${fmtD(d)}</small></h3>${SLOTS.map(([s,l])=>{const e=p[s];const nm=slotName(e);const nx=NX.k===k&&NX.s===s;return `<button class="slot${nm?" on":""}${nx?" next":""}" data-slot="${k}|${s}|${i}"><span class="sl">${nx?"Als Nächstes · ":""}${l}</span><span class="sn">${nm?esc(nm):"+ planen"}</span>${nm?`<span class="who">${(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("")}</span>`:""}</button>`}).join("")}</section>`}).join("")}</div>
 <p style="margin-top:20px"><button class="btn pri" id="wkshop">Zutaten dieser Woche auf die Einkaufsliste</button></p>
 <p class="meta">Portionen richten sich nach der Zahl der Mitesser. Rezepte in Stück (Brötchen, Kuchen) kommen einmal in der Originalmenge auf die Liste.</p>
 <div class="fam"><h3>Familie und Gäste</h3><form id="famf"><label class="lab" for="famin">Familie (wird standardmäßig ausgewählt)</label><input id="famin" class="fi" value="${esc(fam.join(", "))}"><label class="lab" for="guestin">Gäste, in Klammern die Personenzahl für die Portionen</label><input id="guestin" class="fi" value="${esc(guests.join(", "))}"><button class="btn">Speichern</button></form></div>${hhBox()}</div>`;const a=document.querySelector(".kwc.act");if(a&&a.scrollIntoView)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}}
