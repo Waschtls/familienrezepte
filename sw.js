@@ -1,6 +1,6 @@
 // Offline-Unterstützung: App-Dateien werden zwischengespeichert. Daten kommen live aus Supabase.
-const CACHE = "schmankerl-v36";
-const SHELL = ["./", "index.html", "config.js", "vendor/supabase.js", "art.js?v=27", "manifest.webmanifest", "icons/icon-192-w.png", "icons/apple-touch-icon-w.png"];
+const CACHE = "schmankerl-v37";
+const SHELL = ["./", "index.html", "config.js", "vendor/supabase.js", "art.js?v=28", "manifest.webmanifest", "icons/icon-192-w.png", "icons/apple-touch-icon-w.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

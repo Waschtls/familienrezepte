@@ -474,6 +474,13 @@
     "ws-avocado-schoko-creme": ["schuessel", "creme", {}, ["avocado", "banane", "schoko", "kokos"]],
     "ws-apfelspalten": ["schuessel", "spalten", {}, ["apfel", "zimt", "apfel"]],
     "ws-apfelringe": ["blech", "apfelringe", {}, ["apfel", "zimt", "apfel"]],
+    "ws-apfelringe-frischkaese": ["teller", "apfelringe", {}, ["apfel", "beeren", "banane", "kokos"]],
+    "ws-apfelspalten-himbeer-dip": ["teller", "spalten", {}, ["apfel", "beeren", "zitrone"]],
+    "ws-apfelkuechle": ["pfanne", "apfelringe", {}, ["apfel", "zimt", "ei", "zucker"]],
+    "ws-bananenwaffeln-datteln": ["teller", "waffeln", {}, ["banane", "erdbeere", "nuss", "ei"]],
+    "ws-blechpizza-glutenfrei": ["blech", "pizza", {}, ["tomate", "basilikum", "kaese", "paprika", "mehl"]],
+    "ws-kokos-schoko-mousse": ["schuessel", "creme", {}, ["kokos", "schoko", "beeren"]],
+    "ws-lachskuechler": ["pfanne", "patties", { c: "#e8a27a", side: "#c07850", t: "#d08a60", dot: "#9a5a3a", n: 4, r: 30 }, ["lachs", "zwiebel", "ei", "kraeuter", "brot"]],
   };
   // Rückfall für neue Rezepte: Gefäß und Gericht nach Kategorie, Zutaten aus der Zutatenliste
   const KEYMAP = [["spaghetti", "nudeln"], ["nudel", "nudeln"], ["pasta", "nudeln"], ["tomat", "tomate"], ["karott", "karotte"], ["möhre", "karotte"], ["zwiebel", "zwiebel"], ["knoblauch", "knoblauch"], ["kürbis", "kuerbis"], ["kartoffel", "kartoffel"], ["paprika", "paprika"], ["brokkoli", "brokkoli"], ["zucchini", "zucchini"], ["pilz", "pilz"], ["champignon", "pilz"], ["apfel", "apfel"], ["äpfel", "apfel"], ["banane", "banane"], ["zitrone", "zitrone"], ["limette", "limette"], ["beere", "beeren"], ["erdbeer", "erdbeere"], ["ei", "ei"], ["milch", "milch"], ["sahne", "milch"], ["joghurt", "joghurt"], ["quark", "joghurt"], ["käse", "kaese"], ["parmesan", "parmesan"], ["butter", "butter"], ["mehl", "mehl"], ["reis", "reis"], ["hähnchen", "haehnchen"], ["hack", "fleisch"], ["rind", "fleisch"], ["schwein", "fleisch"], ["lachs", "lachs"], ["fisch", "lachs"], ["wurst", "wurst"], ["salami", "wurst"], ["schinken", "schinken"], ["schoko", "schoko"], ["kakao", "schoko"], ["nuss", "nuss"], ["mandel", "nuss"], ["erdnuss", "erdnuss"], ["honig", "honig"], ["zimt", "zimt"], ["ingwer", "ingwer"], ["chili", "chili"], ["mais", "mais"], ["avocado", "avocado"], ["kokos", "kokos"], ["basilikum", "basilikum"], ["rosmarin", "rosmarin"], ["petersilie", "kraeuter"], ["schnittlauch", "kraeuter"], ["hefe", "hefe"], ["öl", "oel"], ["zucker", "zucker"], ["zwetschg", "zwetschge"], ["pflaume", "zwetschge"], ["orange", "orange"]];
@@ -760,7 +767,7 @@
   W.COOK.reiben = reiben;
   const VEG = [["zwiebel", /zwiebel|schalotte/i], ["knoblauch", /knoblauch/i], ["kuerbis", /kürbis/i], ["kartoffel", /kartoffel/i], ["paprika", /paprika/i], ["zucchini", /zucchini/i], ["tomate", /tomate/i], ["apfel", /apfel|äpfel/i], ["karotte", /karott|möhre/i], ["kaese", /käse|parmesan|gouda|emmentaler/i], ["zitrone", /zitrone|limette/i]];
   const baseKind = W.stepKind;
-  W.stepKind = (t) => /verreib/i.test(t) ? "kneten" : (/(raspel|reib|hobel)/i.test(t) && !/verreib|einreib/i.test(t)) ? "reiben" : baseKind(t);
+  W.stepKind = (t) => /verreib/i.test(t) ? "kneten" : (/vermisch|vermeng|verrühr|verquirl|mischen/i.test(t) && !/gehen lassen|ruhen|kühlschrank|kalt stellen|kühl stellen|quellen/i.test(t) && !/(raspel|reib|hobel)/i.test(t)) ? "schlagen" : (/(raspel|reib|hobel)/i.test(t) && !/verreib|einreib/i.test(t)) ? "reiben" : baseKind(t);
   W.cookScene = (text, col, hint) => {
     let k = W.stepKind(text); if (!k) return "";
     if (k === "braten" && !/fleisch|schnitzel|küchle|kuechle|frikadell|puffer|datschi|pfannkuchen|pancake|nugget|patt|burger|steak|hähnchen|lachs|fisch|toast|waffel/i.test(text)) k = "schwenken";
