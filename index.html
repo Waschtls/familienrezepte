@@ -723,7 +723,7 @@ textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;fo
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="art.js?v=26"></script>
+<script src="art.js?v=27"></script>
 <script>
 {
 const R=[];
@@ -1339,20 +1339,50 @@ app.addEventListener("keydown",e=>{if(e.target.id!=="deck")return;if(e.key==="Ar
 
 /* KOCH v1 – Kochmodus */
 let CK=null,TMS=[],TMI=null;
-const CK_STOP=new Set("nach unter alles etwas dabei minuten minute stunden geben lassen zugeben kurz dann noch sowie beim hälfte rest restlichen eine einen einer oder weitere kleine große mittlerer mittlere hitze stufe glatt frisch frische fein gehackt gewürfelt gerieben optional zimmerwarm weich warm kalt heiß heißes alle etwa bitte mehr wenig ganz gut schon wieder darauf damit danach zusammen dabei gleichmäßig leicht sehr".split(" "));
-function ckIngs(r,t,f){const w=(t.toLowerCase().match(/[a-zäöüß]{4,}/g)||[]).filter(x=>!CK_STOP.has(x));if(!w.length)return [];const out=[];
-r.g.forEach(([h,its])=>its.forEach(([a,u,n])=>{const nn=String(n).toLowerCase();if(w.some(x=>nn.includes(x))&&!out.some(o=>o.n===n))out.push({a,u,n})}));return out.slice(0,6)}
+const LATE=new WeakSet();
+const CK_STOP=new Set("nach unter alles etwas dabei minuten minute stunden geben lassen zugeben kurz dann noch sowie beim hälfte rest restlichen eine einen einer oder weitere kleine große mittlerer mittlere hitze stufe glatt frisch frische fein gehackt gewürfelt gerieben optional zimmerwarm weich warm kalt heiß heißes alle etwa bitte mehr wenig ganz gut schon wieder darauf damit danach zusammen dabei gleichmäßig leicht sehr glutenfrei glutenfreie glutenfreies glutenfreien zertifiziert ohne nach bedarf geschmack prise gehäuft gestrichen dose glas packung stück scheiben würfel streifen ringe röschen tiefgekühlt gemahlen getrocknet blanchiert gekocht gegart vorgekocht reif reife kleiner großer mittelgroß mittelgroße abgetropft geschält gewaschen extra natives vollfett fettarm bio groß großes kleines klein mittelgroßes mittelgroßer reichlich zimmertemperatur raumtemperatur ein einem eines kochend kochendes lauwarm lauwarme lauwarmes warmes warme heißem scharf scharfe edelsüß mild stark mittelstark kräftig form formen kühlen abkühlen".split(" "));
+const stem=w=>/(is|us|ss|ais|eis)$/.test(w)?w:w.replace(/(innen|ern|en|er|es|e|n|s)$/,"");
+const CK_GRP={gemüse:/zucchini|karott|möhr|paprika|zwiebel|lauch|porree|brokkoli|blumenkohl|erbse|kürbis|spinat|tomat|gurke|sellerie|pilz|champignon|aubergine|kartoffel|kohl|rübe|pastinake|fenchel|zuckerschote|frühlingszwiebel|knoblauch|mangold|rote bete/,
+gewürz:/pulver|salz|pfeffer|paprikapulver|kreuzkümmel|kumin|curry|zimt|muskat|oregano|chili|kurkuma|thymian|majoran|koriander|ingwer|kardamom|nelke|piment|gewürz|lorbeer/,
+kräut:/petersilie|schnittlauch|basilikum|dill|koriander|minze|rosmarin|thymian|oregano|kräuter|salbei/,
+trock:/mehl|stärke|backpulver|natron|salz|zucker|kakao|haferflocken|mandel|nuss|nüsse|flohsamen|xanthan|hefe|grieß|polenta|kokosraspel|zimt/,
+feucht:/milch|ei$|eier|öl|butter|joghurt|wasser|sahne|quark|apfelmus|banane|honig|sirup|drink/,
+obst:/zitrus|rosine|sultanin|kandiert|apfel|äpfel|banane|beere|erdbeer|birne|zwetschg|pflaume|mango|orange|zitrone|limette|kiwi|traube|kirsche|pfirsich/,
+fett:/öl\b|öl$|butter|schmalz|margarine|kokosöl/,belag:/tomat|sauce|mozzarella|käse|basilikum|salami|schinken|oliven($|[ ,])|pilz|paprika|rucola/,käs:/käse|parmesan|mozzarella|gouda|emmentaler|feta|frischkäse|cheddar/};
+const GRPW=[[/\bfett\b|fetten|einfett/,"fett"],[/(^|[^r] )belegen|belag|topping/,"belag"],[/gemüse/,"gemüse"],[/gewürz/,"gewürz"],[/kräuter/,"kräut"],[/trockene\w* zutaten|trockenzutaten/,"trock"],[/(feucht|nass|flüssig)\w* zutaten/,"feucht"],[/obst|früchte/,"obst"],[/\bkäse\b/,"käs"]];
+const uml=w=>w.replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u");
+const CK_ALIAS=[[/hähnchen/,"hahnchen"],[/vanille|aroma|abrieb|bittermandel/,"aromen"],[/mix it|mix [abc]\b|mehlmischung|allzweckmehl/,"mehl"],[/eiweiß|eigelb/,"ei"],[/nutella/,"schokocreme"]];
+const toksOf=t=>(String(t).toLowerCase().replace(/\b(kein|keine|keinen|ohne|nicht)\s+[a-zäöüß]+/g," ").match(/[a-zäöüß]+/g)||[]).filter(x=>x.length>=3||x==="öl"||x==="ei").flatMap(x=>/^(eigelb|eiweiß|eiweiss|eischnee)/.test(x)?[x,'ei']:[x]).filter(x=>!CK_STOP.has(x)&&!CK_STOP.has(stem(x))&&!/^(und|mit|für|vom|von|der|die|das|zum|den|dem|des|ins|aus|auf|bis|pro|je|in|im)$/.test(x)).map(x=>stem(uml(x))).filter(x=>x.length>=2);
+function ingKeys(n){const low=String(n).toLowerCase();const base=low.split(/[,(]| oder /)[0].replace(/\s(zum|für|zur)\s.*$/,"");const ks=toksOf(base);CK_ALIAS.forEach(([re,a])=>{if(re.test(base))ks.push(stem(a))});return ks}
+function ckIngs(r,t,used){const tl=String(t).toLowerCase();const toks=toksOf(tl);const out=[];const add=x=>{if(!out.includes(x))out.push(x)};
+const all=r.g.flatMap(g=>g[1]);
+const SH=new Set(["ol","ei","hef","mus","eis","tee"]);const mt=(k,tk)=>tk===k||(k.length>=4&&tk.includes(k))||(tk.length>=5&&k.includes(tk))||(k.endsWith(tk)&&(tk.length>=4||SH.has(tk)));
+toks.forEach(tk=>{const ex=all.filter(it=>ingKeys(it[2]).some(k=>k===tk));const hit=ex.length?ex:all.filter(it=>ingKeys(it[2]).some(k=>mt(k,tk)));hit.forEach(add)});
+GRPW.forEach(([re,g])=>{if(re.test(tl))all.forEach(it=>{const n=String(it[2]).toLowerCase().split(/[,(]| oder /)[0];if(CK_GRP[g].test(n)&&!(g!=="gewürz"&&/pulver/.test(n))&&!(g==="gemüse"&&/dose|abgetropft|passiert|tomatenmark|tiefgekühlt/.test(n)))add(it)})});
+if(/alle(s| zutaten| übrigen| restlichen)|übrigen zutaten|restlichen zutaten/.test(tl)&&used)all.forEach(it=>{if(!used.has(it))add(it)});
+return out}
+const CK_TOP=/apfelmus|marmelade|nutella|beeren|ahornsirup|puderzucker|saure sahne|schmand|joghurt|schnittlauch|zum servieren|topping|vanilleeis|sahne zum/;
+function ckPlan(r){const steps=r.s.map(s=>Array.isArray(s)?s.join(" "):String(s));const all=r.g.flatMap(g=>g[1]);const direct=steps.map(t=>ckIngs(r,t,null));const per=direct.map(l=>[...l]);
+steps.forEach((t,i)=>{const tl=t.toLowerCase();const other=new Set(direct.filter((_,j)=>j!==i).flat());const ex=(tl.match(/außer ([^.,;]+)/)||[])[1];const exT=ex?toksOf(ex):[];
+const okIt=it=>!per[i].includes(it)&&!other.has(it)&&!(exT.length&&ingKeys(it[2]).some(k=>exT.some(tk=>k===tk||k.endsWith(tk)||tk.endsWith(k))));
+if(/(übrig|restlich)\w* (teig)?zutaten/.test(tl)){const gs=r.g.filter(g=>g[1].some(it=>per[i].includes(it)));(gs.length?gs:r.g).forEach(g=>g[1].forEach(it=>{if(okIt(it))per[i].push(it)}))}
+else if(/\balle(s|n)?\b/.test(tl)&&/zutaten|vermengen|verrühren|mischen|masse|teig/.test(tl)&&!/trocken|feucht|flüssig/.test(tl))all.forEach(it=>{if(okIt(it))per[i].push(it)});
+if(ex)per[i]=per[i].filter(it=>!ingKeys(it[2]).some(k=>exT.some(tk=>k===tk||k.endsWith(tk)||tk.endsWith(k))))});
+const used=new Set(per.flat());all.filter(it=>!used.has(it)).forEach(it=>{const g=r.g.find(g=>g[1].includes(it));let best=-1,bn=0;per.forEach((l,i)=>{const n=g?l.filter(x=>g[1].includes(x)).length:0;if(n>bn){bn=n;best=i}});if(best<0||CK_TOP.test(String(it[2]).toLowerCase()))best=per.length-1;per[best].push(it);LATE.add(it)});
+return per}
+const ckName=n=>{const b=String(n).split("(")[0];const ps=b.split(",").map(x=>x.trim()).filter(Boolean);const k=[ps[0]];for(const x of ps.slice(1)){if(/^[A-ZÄÖÜ]/.test(x))k.push(x);else break}return k.join(", ").slice(0,48)};
 function ckTime(t){const m=String(t).match(/(\d+(?:,\d+)?)\s*(?:[–-]\s*(\d+(?:,\d+)?))?\s*(Min\.?|Minuten|Std\.?|Stunden)\b/);if(!m)return null;const v=parseFloat(m[1].replace(",","."));const mul=/^S/.test(m[3])?60:1;const mins=Math.round(v*mul);if(!mins||mins>600)return null;return {mins,label:m[0]}}
-const CKSC=new Map();function ckScene(t){if(!CKSC.has(t)){let v="";try{const svg=window.WART&&WART.cookScene?WART.cookScene(t):"";v=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):""}catch(e){}CKSC.set(t,v)}return CKSC.get(t)}
-const CKL={schneiden:"Schneiden",ruehren:"Rühren",koecheln:"Köcheln",braten:"Braten",backen:"Backen",schlagen:"Verrühren",kneten:"Teig",ruhen:"Ruhen lassen",abgiessen:"Abgießen",wuerzen:"Abschmecken"};
+const CKSC=new Map();function ckScene(t,h){const key=t+"|"+(h||"");if(!CKSC.has(key)){let v="";try{const svg=window.WART&&WART.cookScene?WART.cookScene(t,undefined,h||""):"";v=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):""}catch(e){}CKSC.set(key,v)}return CKSC.get(key)}
+const CKL={reiben:"Reiben",schneiden:"Schneiden",ruehren:"Rühren",koecheln:"Köcheln",braten:"Braten",backen:"Backen",schlagen:"Verrühren",kneten:"Teig",ruhen:"Ruhen lassen",abgiessen:"Abgießen",wuerzen:"Abschmecken"};
 function cook(r){const f=por(r)/r.base,steps=r.s,n=steps.length;document.body.classList.add("cooking");
 let PG=0;const page=(inner,cls="")=>`<section class="ckp ${cls}" data-pg="${PG}">${inner}<div class="ckfoot">— ${++PG} —</div></section>`;
 const prep=page(`<div class="ckimg"><img src="${esc(rimg(r)||artUrl(r))}" alt="" draggable="false" data-rid="${esc(r.id)}" onerror="picFail(this)"></div><div class="cktx"><span class="ckk">Bereitlegen · ${por(r)} ${esc(r.unit)}</span><h2>Alles da?</h2><p class="meta">Hak ab, was schon auf der Arbeitsfläche steht.</p>
 ${r.g.map(([h,its])=>`${r.g.length>1?`<div class="grp">${esc(h)}</div>`:""}<ul class="ckin">${its.map(([a,u,nm])=>`<li><label><input type="checkbox" data-k="chk" data-id="${esc(r.id+"|"+nm)}" ${st.chk[r.id+"|"+nm]?"checked":""}>${icon(nm)}<b>${a==null?"":esc(fmt(a*f,u))}</b><span>${esc(nm)}</span></label></li>`).join("")}</ul>`).join("")}
 ${r.c.length?`<div class="warn"><h3>Zöliakie-Check</h3><ul>${r.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</div>`,"prep");
-const sp=steps.map((t,i)=>{const sc=ckScene(t),k=window.WART&&WART.stepKind?WART.stepKind(t):null,ing=ckIngs(r,t,f),tm=ckTime(t);
+let PL=[];try{PL=ckPlan(r)}catch(e){PL=steps.map(()=>[])}
+const sp=steps.map((t0,i)=>{const t=Array.isArray(t0)?t0.join(" "):String(t0);const ing=(PL[i]||[]).map(([a,u,n])=>({a,u,n}));const sc=ckScene(t,ing.map(x=>x.n).join(" ")),k=window.WART&&WART.stepKind?WART.stepKind(t):null,tm=ckTime(t);
 return page(`<div class="ckimg${sc?" anim":""}">${sc?`<img src="${sc}" alt="" draggable="false">`:`<img src="${esc(artUrl(r))}" alt="" draggable="false">`}</div><div class="cktx"><span class="ckk">Schritt ${i+1} von ${n}${k&&CKL[k]?" · "+CKL[k]:""}</span><p class="cks">${esc(t)}</p>
-${ing.length?`<div class="ckchips">${ing.map(x=>`<span>${icon(x.n)}<b>${x.a==null?"":esc(fmt(x.a*f,x.u))}</b> ${esc(String(x.n).split(/[,(]/)[0].trim())}</span>`).join("")}</div>`:""}
+${ing.length?`<div class="ckchips">${ing.map(x=>`<span>${icon(x.n)}<b>${x.a==null?"":esc(fmt(x.a*f,x.u))}</b> ${esc(ckName(x.n))}</span>`).join("")}</div>`:""}
 ${tm?`<button class="btn cktimer" data-tm="${tm.mins}" data-tl="${esc(r.t+": Schritt "+(i+1))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6"/></svg>Timer ${tm.mins>=60&&tm.mins%60===0?tm.mins/60+" Std":tm.mins+" Min"}</button>`:""}</div>`)}).join("");
 const done=page(`<div class="ckimg"><img src="${esc(rimg(r)||artUrl(r))}" alt="" draggable="false" data-rid="${esc(r.id)}" onerror="picFail(this)"></div><div class="cktx ckend"><span class="ckk">Geschafft</span><h2>Guten Appetit!</h2><p class="meta">${esc(r.t)} ist fertig.${r.p&&r.p.length?" "+esc(r.p[0]):""}</p><a class="btn pri" href="#r-${esc(r.id)}">Zurück zum Rezept</a></div>`,"done");
 app.innerHTML=`<div class="ck"><div class="ckbar"><a class="rb small" href="#r-${esc(r.id)}" aria-label="Kochmodus beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></a><div class="ckt"><b>${esc(r.t)}</b><span id="ckn"></span></div></div>

@@ -718,3 +718,54 @@
     return base(k);
   };
 })(typeof window !== "undefined" ? window : globalThis);
+/* Teil 7: Reiben-Szene, Gemüse-Hinweis aus den Zutaten */
+(function (G) {
+  const W = G.WART, M = W.M, V = W.V, INK = "#2b211a";
+  let N = 0; const uid = () => "r" + (N++).toString(36);
+  const E = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+  const hatch = (id, ang, gap, w) => `<pattern id="${id}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})"><path d="M0 0V${gap}" stroke="${INK}" stroke-width="${w}"/></pattern>`;
+  function solid(d, fill, o = {}) {
+    const u = uid(), ox = o.ox ?? 7, oy = o.oy ?? 6, sw = o.sw ?? 1.6, op = o.op ?? 0.75, gap = o.gap ?? 2.6, hw = o.hw ?? 0.9;
+    let defs = hatch(u + "h", 38, gap, hw) + `<mask id="${u}m" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="500"><path d="${d}" fill="#fff"/><path d="${d}" transform="translate(${-ox} ${-oy})" fill="#000"/></mask>`;
+    if (o.inner) defs += `<clipPath id="${u}c"><path d="${d}"/></clipPath>`;
+    let s = `<defs>${defs}</defs><path d="${d}" fill="${fill}"/>`;
+    if (o.tone) s += `<path d="${d}" fill="${o.tone}" mask="url(#${u}m)"/>`;
+    s += `<path d="${d}" fill="url(#${u}h)" mask="url(#${u}m)" opacity="${op}"/>`;
+    if (o.inner) s += `<g clip-path="url(#${u}c)">${o.inner}</g>`;
+    if (sw) s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    return s;
+  }
+  const line = (d, w = 0.8, c = INK, ex = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${ex}/>`;
+  const put = (k, x, y, sc, r = 0) => M[k] ? `<g transform="translate(${x - 50 * sc} ${y - 50 * sc}) scale(${sc}) rotate(${r} 50 50)">${M[k]()}</g>` : "";
+  const wrap = (body, css) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 36 380 256" preserveAspectRatio="xMidYMid meet"><style>${css}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect width="400" height="300" fill="#faf5ea"/><ellipse cx="200" cy="284" rx="160" ry="10" fill="${INK}" opacity=".08"/>${body}</svg>`;
+
+
+  const COLS = { zwiebel: "#f3e2c0", kartoffel: "#f2e2b4", kuerbis: "#f0a23e", apfel: "#f6e7b0", paprika: "#d8352a", tomate: "#e0503a", zucchini: "#cfe08e", knoblauch: "#f6f0e2", karotte: "#f09a3c", kaese: "#f3cf5a", zitrone: "#f2d64b" };
+  const grater = () => {
+    // Vierkantreibe in Seitenansicht, Griff oben
+    let holes = "";
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 4; c++) { const x = -30 + c * 20 + (r % 2) * 8, y = -78 + r * 22; holes += `<path d="M${x} ${y}h9c3 0 4 3 2 5l-5 4h-6z" fill="#5d666b"/>`; }
+    return solid("M-44 -96h88l12 190h-112z", "#d9dfe3", { tone: "#aab3b9", ox: 14, oy: 0, sw: 2, inner: holes + line("M-40 -92l-10 182", 1.2, "#fff") })
+      + solid("M-30 -126h60v12c0 8-6 18-14 18H-16c-8 0-14-10-14-18z", "#2b2a26", { ox: 0, oy: 3, sw: 1.6, inner: `<path d="M-14 -118h28v8h-28z" fill="#faf5ea"/>` });
+  };
+  const reiben = (veg) => {
+    const b = V.brett();
+    const vk = M[veg] ? veg : "karotte";
+    const col = COLS[vk] || "#f09a3c";
+    const shreds = Array.from({ length: 22 }, (_, i) => { const x = 110 + ((i * 37) % 70), y = 222 - ((i * 13) % 14); const r = ((i * 47) % 70) - 35; return `<path d="M${x} ${y}l14 ${(r / 10).toFixed(1)}" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/><path d="M${x} ${y}l14 ${(r / 10).toFixed(1)}" stroke="${INK}" stroke-width=".6" stroke-linecap="round" fill="none"/>`; }).join("");
+    const falling = Array.from({ length: 6 }, (_, i) => `<path class="fa" style="animation-delay:${(i * 0.25).toFixed(2)}s" d="M${196 + (i % 3) * 8} 200l10 ${2 + (i % 2) * 3}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`).join("");
+    return wrap(b.back + `<g class="pile">${shreds}</g>` + `<g transform="translate(232 170) rotate(8) scale(.82)">${grater()}</g>` + falling + `<g class="vg"><g transform="translate(-40 0)">${put(vk, 250, 150, 1.05, vk === "karotte" || vk === "zucchini" ? 70 : 0)}</g></g>`,
+      ".vg{animation:rub .8s ease-in-out infinite}@keyframes rub{0%,100%{transform:translateY(-26px)}50%{transform:translateY(30px)}}.fa{opacity:0;animation:fa 1.5s ease-in infinite}@keyframes fa{0%{opacity:0;transform:translate(0,-6px)}20%{opacity:1}100%{opacity:0;transform:translate(-40px,22px)}}.pile{transform-origin:150px 225px;animation:pi 6s ease-out infinite alternate}@keyframes pi{from{transform:scale(.85)}to{transform:scale(1.05)}}");
+  };
+  W.COOK.reiben = reiben;
+  const VEG = [["zwiebel", /zwiebel|schalotte/i], ["knoblauch", /knoblauch/i], ["kuerbis", /kürbis/i], ["kartoffel", /kartoffel/i], ["paprika", /paprika/i], ["zucchini", /zucchini/i], ["tomate", /tomate/i], ["apfel", /apfel|äpfel/i], ["karotte", /karott|möhre/i], ["kaese", /käse|parmesan|gouda|emmentaler/i], ["zitrone", /zitrone|limette/i]];
+  const baseKind = W.stepKind;
+  W.stepKind = (t) => /verreib/i.test(t) ? "kneten" : (/(raspel|reib|hobel)/i.test(t) && !/verreib|einreib/i.test(t)) ? "reiben" : baseKind(t);
+  W.cookScene = (text, col, hint) => {
+    let k = W.stepKind(text); if (!k) return "";
+    if (k === "braten" && !/fleisch|schnitzel|küchle|kuechle|frikadell|puffer|datschi|pfannkuchen|pancake|nugget|patt|burger|steak|hähnchen|lachs|fisch|toast|waffel/i.test(text)) k = "schwenken";
+    const pick = (s) => (VEG.find(([, re]) => re.test(s || "")) || [null])[0];
+    const v = pick(text) || pick(hint) || "karotte";
+    return W.COOK[k] ? W.COOK[k](v === "kaese" && !M.kaese ? "karotte" : v, col) : "";
+  };
+})(typeof window !== "undefined" ? window : globalThis);
