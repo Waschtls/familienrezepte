@@ -726,7 +726,7 @@ textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;fo
 <script src="art.js?v=28"></script>
 <script>
 {
-const R=[];
+const R=[];const DUPS={};R.find=function(fn){return Array.prototype.find.call(this,fn)||Object.values(DUPS).find(fn)};
 const CATS=["Hauptgericht","Frühstück","Snack","Kuchen & Süßes","Brot & Gebäck"];
 const F=[["alle","Alle"],["schnell","Bis 30 Min"],["einfrieren","Einfrierbar"],["brotzeit","Brotzeitbox"],["eigene","Waschtls"]];
 const ART={
@@ -767,7 +767,7 @@ function artUrl(r){const k=r.id+"|"+r.t;if(!ARTC.has(k)){let v="";try{v=window.W
 function picFail(el){const r=R.find(x=>x.id===el.dataset.rid);const u=r&&artUrl(r);el.onerror=null;if(u){el.src=u;el.classList.add("ill")}else el.remove()}
 function pic(r){const im=rimg(r);if(!im){const u=artUrl(r);if(u)return `<img class="ill" src="${u}" alt="" draggable="false">`}return im?`<img src="${esc(im)}" data-rid="${esc(r.id)}" onerror="picFail(this)" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="mono" aria-hidden="true">${esc(String(r.t||"?").trim().charAt(0))}</span>`}
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
-const isFav=id=>!!(favs&&favs[id]);
+const isFav=id=>!!(favs&&(favs[id]||Object.values(DUPS).some(d=>d._alias===id&&favs[d.id])));
 function favBtn(r,cls){const f=isFav(r.id);return `<span role="button" tabindex="0" class="${cls}${f?" on":""}" data-fav="${esc(r.id)}" aria-pressed="${f}" aria-label="${f?"Aus Favoriten entfernen":"Als Favorit merken"}">${HEART}</span>`}
 function cookCounts(){const c={};const t=iso(new Date());Object.keys(plan||{}).forEach(k=>{if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>t)return;const d=plan[k]||{};Object.values(d).forEach(e=>{if(e&&e.r&&!e.out)c[e.r]=(c[e.r]||0)+1})});return c}
 function favList(){const c=cookCounts();const h=R.filter(r=>isFav(r.id)).sort((a,b)=>(c[b.id]||0)-(c[a.id]||0));const oft=R.filter(r=>!isFav(r.id)&&(c[r.id]||0)>=3).sort((a,b)=>c[b.id]-c[a.id]).slice(0,8);return {h,oft,c}}
@@ -911,7 +911,7 @@ function badge(){const n=items.filter(i=>!i.done).length;const t2=document.getEl
 function refresh(){badge();if(location.hash==="#einkauf")shop()}
 const SYNC={laden:"Liste wird geladen …",geteilt:"Gemeinsame Liste für euren Haushalt, auf allen Geräten gleich.",offline:"Offline: du siehst den letzten Stand, Änderungen gehen gerade nicht.",lokal:"Nur auf diesem Gerät gespeichert.",wartet:"Die gemeinsame Liste lädt noch. Internetverbindung prüfen.",fehler:"Die gemeinsame Liste ist gerade nicht erreichbar."};
 function line(i){const k=storeOf(i);const pr=PR[i.p]?`<span class="pr pr-${i.p}">${PR[i.p]}</span>`:"";const am=String(i.a||"").trim();const sub=[am?(/^\d+([.,]\d+)?$/.test(am)?"Menge: "+am:am):"",i.d,i.r].filter(Boolean).map(esc).join(" · ");return `<li class="row"><input type="checkbox" class="cb" data-it="${esc(i.id)}" ${i.done?"checked":""} aria-label="erledigt"><button class="itm${i.done?" dn":""}" data-ed="${esc(i.id)}">${icon(i.n)}<span class="tx"><span class="nm">${esc(i.n)}</span>${i.gf?'<span class="gf">Ähre prüfen</span>':""}${pr}${sub?`<small class="rz">${sub}</small>`:""}</span></button><select class="stb" data-st="${esc(i.id)}" aria-label="Laden auswählen">${k?"":`<option value="" selected disabled>Laden?</option>`}${STORES.map(x=>`<option value="${x.k}" ${x.k===k?"selected":""}>${x.n}</option>`).join("")}</select><button class="dots" data-ed="${esc(i.id)}" aria-label="Menge und Art">•••</button></li>`}
-function favToggle(id){const n=Object.assign({},favs);if(n[id])delete n[id];else n[id]=1;favs=n;if(favRef)favRef.set({f:favs}).catch(()=>toast("Konnte nicht gespeichert werden"));else SS("rz-favs",favs);favPaint();toast(favs[id]?"Bei den Favoriten":"Aus den Favoriten entfernt")}
+function favToggle(id){const n=Object.assign({},favs);if(isFav(id)){delete n[id];Object.values(DUPS).forEach(d=>{if(d._alias===id)delete n[d.id]})}else n[id]=1;favs=n;if(favRef)favRef.set({f:favs}).catch(()=>toast("Konnte nicht gespeichert werden"));else SS("rz-favs",favs);favPaint();toast(favs[id]?"Bei den Favoriten":"Aus den Favoriten entfernt")}
 function favPaint(){document.querySelectorAll("[data-fav]").forEach(b=>{const f=isFav(b.dataset.fav);b.classList.toggle("on",f);b.setAttribute("aria-pressed",f);b.setAttribute("aria-label",f?"Aus Favoriten entfernen":"Als Favorit merken")});if(document.getElementById("favs")&&!(st.q||"").trim())favSec()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fav]");if(!b)return;e.preventDefault();e.stopPropagation();favToggle(b.dataset.fav)},true);
 document.addEventListener("keydown",e=>{const b=e.target.closest&&e.target.closest("[data-fav]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();favToggle(b.dataset.fav)}},true);
@@ -1225,7 +1225,10 @@ function startCloud(h){gate.hidden=true;gate.innerHTML="";const db=makeDb(sb,h.i
 function startData(db){const col=db.collection("einkauf");dbc=col;items=[];sync="laden";refresh();
 const timer=setTimeout(()=>{if(!loaded){sync="wartet";refresh()}},10000);
 db.collection("rezepte").onSnapshot(s=>{const sig=s.docs.map(d=>d.id+(d.data()||{}).t).join("|");if(sig===startData.sig)return;startData.sig=sig;
-R.splice(0,R.length,...s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r&&r.t&&Array.isArray(r.g)&&Array.isArray(r.s)).map(cleanR).sort((a,b)=>String(a.t).localeCompare(String(b.t),"de")));
+{const all=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r&&r.t&&Array.isArray(r.g)&&Array.isArray(r.s)).map(cleanR);const nT=t=>String(t).toLowerCase().replace(/[^a-zäöüß]/g,"");const ws=new Map(all.filter(r=>String(r.id).startsWith("ws-")).map(r=>[nT(r.t),r]));
+// Eigene Rezepte, die inzwischen auf der Website stehen: Website-Fassung gilt, alte ID bleibt für Wochenplan und Favoriten erreichbar
+for(const k in DUPS)delete DUPS[k];const keep=all.filter(r=>{if(String(r.id).startsWith("ws-"))return true;const w=ws.get(nT(r.t));if(w){DUPS[r.id]=Object.assign({},w,{id:r.id,_alias:w.id});return false}return true});
+R.splice(0,R.length,...keep.sort((a,b)=>String(a.t).localeCompare(String(b.t),"de")))}
 const h=location.hash.slice(1);const ae=document.activeElement;if(!(ae&&ae.id==="q")&&(h===""||h.startsWith("r-")))route();else if(h===""&&typeof grid==="function")grid()},()=>{});
 planCol=db.collection("plan");plan={};planCol.onSnapshot(s=>{const np={};s.docs.forEach(d=>{np[d.id]=d.data()||{}});plan=np;if(location.hash==="#woche"&&!pe&&!pq)week();else if((!location.hash||location.hash==="#")&&typeof homeTop==="function")homeTop()},()=>{});
 famRef=db.doc("meta/familie");famRef.onSnapshot(d=>{const n=d.exists&&(d.data()||{}).names;const gs=d.exists&&(d.data()||{}).guests;const bz=d.exists&&(d.data()||{}).brotzeit;bzWho=typeof bz==="string"?bz.slice(0,40):null;try{SLOTS[2][1]=bzWho?"Brotzeit "+bzWho+" / Vorkochen":"Brotzeit / Vorkochen"}catch(x){}if(Array.isArray(gs))guests=gs.map(x=>String(x).slice(0,40));if(Array.isArray(n)&&n.length){fam=n.map(x=>String(x).slice(0,40));if(location.hash==="#woche"&&!pe&&!pq)week()}},()=>{});
