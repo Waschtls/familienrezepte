@@ -698,10 +698,10 @@ textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;fo
 @media(min-width:760px){.today{text-align:left}.deck,.dbtn{margin-left:0;margin-right:0}}
 /* KOPF v2 – dezent */
 .whead{display:flex;align-items:center;min-height:46px;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:2px}
-.whead .wm{flex-direction:row;align-items:center;gap:9px}
-.whead .wm1{font-size:17px;letter-spacing:.06em}
-.whead .wm2{width:16px;height:2px}
-.whead .wm3{font:700 17px/1 var(--fd);letter-spacing:.06em;margin-right:0;color:var(--muted)}.whead .wm{align-items:center}.wm2{align-self:center}
+.whead .wm{flex-direction:column;align-items:center;gap:5px}.whead{justify-content:center}
+.whead .wm1{font-size:25px;letter-spacing:.07em}
+.whead .wm2{width:96px;height:2.5px}
+.whead .wm3{font-size:10px;letter-spacing:.42em;margin-right:-.42em}
 #gear{top:calc(env(safe-area-inset-top,0px) + 10px);width:36px;height:36px}#gear svg{width:19px;height:19px}
 .qtop{padding-top:6px}
 .today{padding-top:12px}
@@ -782,21 +782,23 @@ return `<a class="cover${r.img?" hasimg":""}" href="#r-${esc(r.id)}" style="--ti
 function tstrip(){try{const NXH=nextMeal();const d=NXH.s==="brotzeit"&&NXH.k!==iso(new Date())?new Date(NXH.k+"T12:00:00"):new Date(),k=iso(d),p=(typeof plan==="object"&&plan&&plan[k])||{};
 return `<div class="tstrip">${[["mittag","Mittag"],["abend","Abend"],["brotzeit","Brotzeit"]].map(([s,l])=>{const e=p[s];const r=e&&e.r&&R.find(x=>x.id===e.r);const nm=slotName(e);
 const nx=NXH.k===k&&NXH.s===s;return `<a class="tp${nm?" on":""}${nx?" next":""}" href="${r?"#r-"+esc(r.id):"#woche"}"><small>${l}</small><span>${nm?esc(nm):"+ planen"}</span></a>`}).join("")}</div>`}catch(e){return ""}}
-function home(){kbLoad();const imp=R.some(r=>r.imported);
+function home(){kbLoad();if(typeof seiLoad==="function")seiLoad();const imp=R.some(r=>r.imported);
 const now=new Date();const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 app.innerHTML=`<header class="whead wrap"><div class="wm" role="img" aria-label="Waschtl’s Schmankerl"><span class="wm1">WASCHTL’S</span><span class="wm2"></span><span class="wm3">SCHMANKERL</span></div>${IMPORT_ON&&sb&&HH?'<button class="addr" id="impR" aria-label="Rezept importieren"><b>+</b> Rezept</button>':""}
 </header>
-<div class="wrap qtop"><input id="q" class="fi search" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen" enterkeyhint="search"></div>
+<div class="wrap qtop"><input id="q" class="fi search" type="search" placeholder="Rezept, Zutat oder Wissen suchen" value="${esc(st.q||"")}" aria-label="Rezepte durchsuchen" enterkeyhint="search"></div>
 ${on("idee")&&!st.q?today():""}<div class="wrap">${on("heute")&&on("woche")&&!st.q?tstrip():""}
 <section id="favs"></section><button type="button" class="alltog" id="alltog" aria-expanded="${!!st.allOpen}" aria-controls="allbox"><span>Alle Rezepte anzeigen</span><small>${R.length}</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="allbox">${fbar(imp)}<div id="grid"></div></div></div>`;grid()}
 function favSec(){const el=document.getElementById("favs");if(!el)return;const {h,oft,c}=favList();const L=[...h,...oft];
 el.innerHTML=`<div class="rowh"><h2 class="cath">Favoriten${L.length?`<small>${L.length}</small>`:""}</h2></div>${L.length?`<div class="rail">${L.map(r=>card(r).replace('<span class="bsub">',`<span class="bsub">${c[r.id]>=2?`${c[r.id]}× gekocht · `:""}`)).join("")}</div>`:`<p class="favhint">Tipp aufs Herz bei einem Rezept, dann steht es hier. Was ihr oft kocht, kommt von selbst dazu.</p>`}`}
 function homeSync(){const q=!!(st.q||"").trim();const act=q||fActive();const fv=document.getElementById("favs"),tg=document.getElementById("alltog"),ab=document.getElementById("allbox");if(!ab)return;
 if(fv){fv.hidden=q;if(!q)favSec()}if(tg){tg.hidden=act;tg.setAttribute("aria-expanded",!!st.allOpen)}ab.hidden=!(st.allOpen||act)}
+function wHits(q){const L=(typeof SEI==="object"&&SEI&&SEI.list)||[];const ws=q.split(" ").filter(w=>w.length>1);if(!ws.length)return [];return L.filter(x=>safePath(x.path)&&!x.path.startsWith("/rezepte")&&!["/","/wissen","/kontakt","/impressum","/datenschutz"].includes(x.path)).map(x=>{const h=norm(wt(x.t)+" "+(x.d||"")+" "+x.path.replace(/[\/-]/g," "));const sc=ws.reduce((c,w)=>c+(h.includes(w)?1:0)+(norm(wt(x.t)).includes(w)?1:0),0);return [x,sc]}).filter(([x,sc])=>sc>=ws.length).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])}
 function grid(){homeSync();const el=document.getElementById("grid");if(!el)return;const q=norm(st.q||"");
 const list=R.filter(r=>fit(r)&&(!q||norm(r.t+" "+r.g.flatMap(g=>g[1].map(i=>i[2])).join(" ")).includes(q)));
+if(!list.length&&q&&wHits(q).length){const W=wHits(q);el.innerHTML=`<h2 class="osec" style="margin-top:4px">Wissen<small>${W.length}</small></h2><div class="wlist">${W.map(x=>`<a class="wrow" href="#w${esc(x.path)}"><span><b>${esc(wt(x.t))}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</span><i aria-hidden="true">›</i></a>`).join("")}</div><p class="meta">Kein Rezept dazu gefunden.</p>`;return}
 if(!list.length){el.innerHTML=R.length?'<div class="empty">Kein Rezept gefunden.</div>':'<div class="empty"><h2 style="font-size:24px">Noch keine Rezepte</h2><p class="meta" style="margin:8px 0 0">Sobald Rezepte im Grundstock oder in eurem Haushalt liegen, erscheinen sie hier.</p></div>';return}
-if(q||fActive()){const L=fSort(list);const unk=st.diet.length&&R.some(r=>!rm(r).f);el.innerHTML=`<p class="fcount">${L.length} ${L.length===1?"Rezept":"Rezepte"}${unk?" · eigene Rezepte ohne Ernährungs-Angaben sind bei diesem Filter ausgeblendet":""}</p><div class="mgrid">${L.map(card).join("")}</div>`;return}
+if(q||fActive()){const L=fSort(list);const W=q?wHits(q):[];const wh=W.length?`<h2 class="osec" style="margin-top:4px">Wissen<small>${W.length}</small></h2><div class="wlist">${W.map(x=>`<a class="wrow" href="#w${esc(x.path)}"><span><b>${esc(wt(x.t))}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</span><i aria-hidden="true">›</i></a>`).join("")}</div>${L.length?'<h2 class="osec">Rezepte</h2>':""}`:"";if(!L.length&&W.length){el.innerHTML=wh;return}const unk=st.diet.length&&R.some(r=>!rm(r).f);el.innerHTML=wh+`<p class="fcount">${L.length} ${L.length===1?"Rezept":"Rezepte"}${unk?" · eigene Rezepte ohne Ernährungs-Angaben sind bei diesem Filter ausgeblendet":""}</p><div class="mgrid">${L.map(card).join("")}</div>`;return}
 const neu=list.filter(r=>r.imported).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,10);
 const row=(h,l)=>l.length?`<section class="rsec"><div class="rowh"><h2 class="cath">${esc(h)}<small>${l.length}</small></h2></div><div class="rail">${l.map(card).join("")}</div></section>`:"";
 const cats=[...CATS,...new Set(list.map(r=>r.cat).filter(c=>!CATS.includes(c)))];
@@ -1206,7 +1208,7 @@ const WGRP=[["Für den Start",["/wissen/erstdiagnose","/wissen/was-ist-zoeliakii
 ["Ernährung",["/wissen/naehrstoffe","/wissen/ernaehrung-grundlagen","/wissen/laktoseintoleranz-kinder","/wissen/ncgs-glutenunvertraeglichkeit"]],
 ["Mehr von Waschtl",["/aktuelles","/wochenplan","/rezepte/feste-geburtstage","/faq","/ueber-uns","/kontakt"]]];
 async function seiLoad(){if(!sb||SEILOAD)return;if(SEI&&Date.now()-SEI.t<6*3600e3)return;SEILOAD=true;
-try{const r=await sb.from("shared_docs").select("id,data").eq("col","seiten");if(r.error)throw r.error;SEI={t:Date.now(),list:r.data.map(x=>x.data)};try{localStorage.setItem("rz-seiten",JSON.stringify(SEI))}catch(e){}}catch(e){}finally{SEILOAD=false;if(location.hash==="#wissen")wissen()}}
+try{const r=await sb.from("shared_docs").select("id,data").eq("col","seiten");if(r.error)throw r.error;SEI={t:Date.now(),list:r.data.map(x=>x.data)};try{localStorage.setItem("rz-seiten",JSON.stringify(SEI))}catch(e){}}catch(e){}finally{SEILOAD=false;if(location.hash==="#wissen")wissen();else if(st.q&&document.getElementById("grid"))grid()}}
 const wt=v=>String(v||"").replace(/^[^\p{L}\p{N}]+/u,"").trim();
 const safePath=p=>typeof p==="string"&&/^\/[a-z0-9\-\/]*$/.test(p);
 function wissen(){seiLoad();const L=(SEI&&SEI.list)||[];const by=new Map(L.filter(x=>safePath(x.path)).map(x=>[x.path,x]));const used=new Set();
