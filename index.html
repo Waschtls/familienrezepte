@@ -699,6 +699,7 @@ textarea.fi.grow{resize:none;overflow:hidden;line-height:1.45;min-height:52px;fo
 .tab img.tic{width:28px;height:28px;display:block;filter:grayscale(.9) opacity(.62);transition:filter .2s,transform .2s}
 .tab a[aria-current=page] img.tic{filter:none;transform:scale(1.08)}
 .shop .amt{min-width:0;margin-right:2px}.shop .amt:empty{display:none}
+.itm{min-width:0}.itm .tx{min-width:0;flex:1}.itm .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -887,7 +888,7 @@ const TABCART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 9.2h16.
 function badge(){const n=items.filter(i=>!i.done).length;const t2=document.getElementById("t2");const im=t2.querySelector("img.tic");t2.innerHTML=(im?im.outerHTML:TABCART)+"<span>Einkauf</span>"+(n?`<span class="cnt">${n}</span>`:"")}
 function refresh(){badge();if(location.hash==="#einkauf")shop()}
 const SYNC={laden:"Liste wird geladen …",geteilt:"Gemeinsame Liste für euren Haushalt, auf allen Geräten gleich.",offline:"Offline: du siehst den letzten Stand, Änderungen gehen gerade nicht.",lokal:"Nur auf diesem Gerät gespeichert.",wartet:"Die gemeinsame Liste lädt noch. Internetverbindung prüfen.",fehler:"Die gemeinsame Liste ist gerade nicht erreichbar."};
-function line(i){const k=storeOf(i);const pr=PR[i.p]?`<span class="pr pr-${i.p}">${PR[i.p]}</span>`:"";const sub=[i.d,i.r].filter(Boolean).map(esc).join(" · ");return `<li class="row"><input type="checkbox" class="cb" data-it="${esc(i.id)}" ${i.done?"checked":""} aria-label="erledigt"><button class="itm${i.done?" dn":""}" data-ed="${esc(i.id)}">${icon(i.n)}<span class="amt">${esc(i.a)}</span><span class="tx">${esc(i.n)}${i.gf?'<span class="gf">Ähre prüfen</span>':""}${pr}${sub?`<small class="rz">${sub}</small>`:""}</span></button><select class="stb" data-st="${esc(i.id)}" aria-label="Laden auswählen">${k?"":`<option value="" selected disabled>Laden?</option>`}${STORES.map(x=>`<option value="${x.k}" ${x.k===k?"selected":""}>${x.n}</option>`).join("")}</select><button class="dots" data-ed="${esc(i.id)}" aria-label="Menge und Art">•••</button></li>`}
+function line(i){const k=storeOf(i);const pr=PR[i.p]?`<span class="pr pr-${i.p}">${PR[i.p]}</span>`:"";const am=String(i.a||"").trim();const sub=[am?(/^\d+([.,]\d+)?$/.test(am)?"Menge: "+am:am):"",i.d,i.r].filter(Boolean).map(esc).join(" · ");return `<li class="row"><input type="checkbox" class="cb" data-it="${esc(i.id)}" ${i.done?"checked":""} aria-label="erledigt"><button class="itm${i.done?" dn":""}" data-ed="${esc(i.id)}">${icon(i.n)}<span class="tx"><span class="nm">${esc(i.n)}</span>${i.gf?'<span class="gf">Ähre prüfen</span>':""}${pr}${sub?`<small class="rz">${sub}</small>`:""}</span></button><select class="stb" data-st="${esc(i.id)}" aria-label="Laden auswählen">${k?"":`<option value="" selected disabled>Laden?</option>`}${STORES.map(x=>`<option value="${x.k}" ${x.k===k?"selected":""}>${x.n}</option>`).join("")}</select><button class="dots" data-ed="${esc(i.id)}" aria-label="Menge und Art">•••</button></li>`}
 function shop(){const prev=document.getElementById("neu");const v=prev?prev.value:"",foc=prev&&document.activeElement===prev;
 const open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
 const grp=[...STORES.map(x=>[x.k,x.n,x.c]),[null,"Noch zuordnen","#8a9086"]].map(([k,n,c])=>[n,c,open.filter(i=>storeOf(i)===k).sort((x,y)=>(y.p==="dringend")-(x.p==="dringend")),k]).filter(g=>g[2].length);
@@ -1370,6 +1371,12 @@ function homeTop(){if(DRAG)return;const t=document.querySelector(".today");if(t&
 /* Reiter: gezeichnete Icons */
 function tabIcons(){if(!window.WART||!WART.tabSvg)return;[["t1","rezepte"],["t3","woche"],["t4","angebote"],["t5","wissen"],["t2","einkauf"]].forEach(([id,k])=>{const a=document.getElementById(id);if(!a)return;const sv=a.querySelector("svg");const u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(WART.tabSvg(k));if(sv&&u.length>40){const im=document.createElement("img");im.className="tic";im.src=u;im.alt="";im.setAttribute("aria-hidden","true");sv.replaceWith(im)}})}
 tabIcons();
+
+
+/* Einkaufsliste: zu lange Namen in ihrer Zeile verkleinern */
+function fitNames(){document.querySelectorAll(".itm .nm").forEach(el=>{el.style.fontSize="";let fs=parseFloat(getComputedStyle(el).fontSize)||16;let g=0;while(el.scrollWidth>el.clientWidth+1&&fs>11.5&&g++<12){fs-=0.75;el.style.fontSize=fs+"px"}})}
+new MutationObserver(()=>{if(document.querySelector(".itm .nm"))requestAnimationFrame(fitNames)}).observe(app,{childList:true,subtree:false});
+addEventListener("resize",()=>requestAnimationFrame(fitNames));
 
 function route(){const h=location.hash.slice(1);if(h.startsWith("k=")||h.startsWith("g=")){pubShow(h);return}if(PUBOPEN)pubClose();
 const TABH={woche:"woche",angebote:"angebote",wissen:"wissen",einkauf:"einkauf"};if(TABH[h]&&!on(h)){location.replace("#");return}if(h==="helfer"&&!on("helfer")){location.replace("#");return}
