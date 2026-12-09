@@ -81,8 +81,8 @@ Deno.serve(async (req) => {
   const sm = await fetch(SITE + "/sitemap.xml", { headers: { "User-Agent": UA } });
   if (!sm.ok) return json({ ok: false, error: "Sitemap " + sm.status }, 502);
   const paths = [...(await sm.text()).matchAll(/<loc>https?:\/\/[^/<]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => /^\/[a-z0-9\-\/]*$/.test(p));
-  const recipeSlugs = paths.filter((p) => /^\/rezepte\/[a-z0-9-]+$/.test(p) && !/^\/rezepte\/(alle|nach-zutaten|feste-geburtstage)$/.test(p)).map((p) => "ws-" + p.split("/")[2]);
-  const pages = paths.filter((p) => !/^\/rezepte\/[a-z0-9-]+$/.test(p) || /^\/rezepte\/(alle|nach-zutaten|feste-geburtstage)$/.test(p));
+  const recipeSlugs = paths.filter((p) => /^\/rezepte\/[a-z0-9-]+$/.test(p) && !/^\/rezepte\/(alle|nach-zutaten|feste-geburtstage|kleinkind)$/.test(p)).map((p) => "ws-" + p.split("/")[2]);
+  const pages = paths.filter((p) => !/^\/rezepte\/[a-z0-9-]+$/.test(p) || /^\/rezepte\/(alle|nach-zutaten|feste-geburtstage|kleinkind)$/.test(p));
   const rows: { col: string; id: string; data: Record<string, unknown>; updated_at: string }[] = [];
   const strip = (x: string) => dec(x.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
   for (const p of pages) {
