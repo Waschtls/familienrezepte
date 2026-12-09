@@ -590,7 +590,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .dbtn .btn{flex:1;justify-content:center;gap:8px;min-height:50px}
 .dbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .dhint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
-.fbar{margin:14px 0 18px;display:flex;flex-direction:column;gap:6px}
+.fbar{margin:14px 0 18px;display:flex;flex-direction:column;gap:6px}.frows{display:flex;flex-direction:column;gap:6px}.frows[hidden]{display:none}.ftop{display:flex;align-items:center;gap:12px}.ftog{display:inline-flex;align-items:center;gap:8px;font:700 14px var(--fb);color:var(--ink);background:var(--surface,var(--bg));border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}.ftog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ftog .chev{width:16px;height:16px;transition:transform .2s}.fbar.open .ftog .chev{transform:rotate(180deg)}.ftog .fn{background:var(--green);color:var(--on-pri,#fff);border-radius:99px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .frow{display:flex;align-items:center;gap:10px;min-width:0}
 .flab{flex:none;width:74px;font:700 10.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fscroll{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
@@ -1271,9 +1271,10 @@ if(st.diet.length&&!(m.f&&st.diet.every(d=>m.f[d]===true)))return false;
 if(st.x){if(st.x==="eigene"?!r.id.startsWith("ws-"):st.x==="importiert"?!r.imported:!r.tags.includes(st.x))return false}return true}
 function fSort(l){const a=[...l];if(st.sort==="beliebt")a.sort((x,y)=>rm(y).pop-rm(x).pop||x.t.localeCompare(y.t,"de"));else if(st.sort==="neu")a.sort((x,y)=>rm(y).pub.localeCompare(rm(x).pub));else a.sort((x,y)=>x.t.localeCompare(y.t,"de"));return a}
 function fbar(imp){const ch=(attr,k,l,on,ti)=>`<button class="chip" data-${attr}="${k}" aria-pressed="${on}"${ti?` title="${esc(ti)}"`:""}>${l}</button>`;
-return `<div class="fbar" id="fbar"><div class="frow"><span class="flab">Kategorie</span><div class="fscroll">${KATS.map(([k,l])=>ch("kat",k,l,st.kat===k)).join("")}</div></div>
+const n=(st.kat!=="alle")+st.diet.length+(st.x?1:0)+(st.sort!=="standard");const o=!!st.fopen;
+return `<div class="fbar${o?" open":""}" id="fbar"><div class="ftop"><button type="button" class="ftog" id="ftog" aria-expanded="${o}" aria-controls="frows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${n?`<span class="fn">${n}</span>`:""}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${n&&!o?'<button class="x" id="freset">Zurücksetzen</button>':""}</div><div class="frows" id="frows"${o?"":" hidden"}><div class="frow"><span class="flab">Kategorie</span><div class="fscroll">${KATS.map(([k,l])=>ch("kat",k,l,st.kat===k)).join("")}</div></div>
 <div class="frow"><span class="flab">Ernährung</span><div class="fscroll">${DIETS.map(([k,l,d])=>ch("diet",k,l,st.diet.includes(k),d)).join("")}</div></div>
-<div class="frow"><span class="flab">Alltag</span><div class="fscroll">${XTRA.filter(x=>x[0]!=="importiert"||imp).map(([k,l])=>ch("fx",k,l,st.x===k)).join("")}<select id="fsort" class="fsort" aria-label="Sortierung">${SORTS.map(([k,l])=>`<option value="${k}"${st.sort===k?" selected":""}>${l}</option>`).join("")}</select>${fActive()?'<button class="x" id="freset">Zurücksetzen</button>':""}</div></div></div>`}
+<div class="frow"><span class="flab">Alltag</span><div class="fscroll">${XTRA.filter(x=>x[0]!=="importiert"||imp).map(([k,l])=>ch("fx",k,l,st.x===k)).join("")}<select id="fsort" class="fsort" aria-label="Sortierung">${SORTS.map(([k,l])=>`<option value="${k}"${st.sort===k?" selected":""}>${l}</option>`).join("")}</select>${fActive()?'<button class="x" id="freset">Zurücksetzen</button>':""}</div></div></div></div>`}
 function fSync(){save();const b=document.getElementById("fbar");if(b)b.outerHTML=fbar(R.some(r=>r.imported));grid()}
 app.addEventListener("change",e=>{if(e.target.id==="fsort"){st.sort=e.target.value;fSync()}});
 
@@ -1557,7 +1558,7 @@ if(t.id==="toplan"){const r=R.find(x=>location.hash==="#r-"+x.id);if(r)openPq(r)
 const eb=t.closest("[data-ed]");if(eb){openEd(eb.dataset.ed);return}
 const sa=t.closest("[data-sadd]");if(sa){addOne(sa.dataset.sadd,false);return}
 const sd=t.closest("[data-sdet]");if(sd){addOne(sd.dataset.sdet,true);return}
-const fk=t.closest("[data-kat]");if(fk){st.kat=fk.dataset.kat;fSync();return}
+if(t.closest("#ftog")){st.fopen=!st.fopen;fSync();return}const fk=t.closest("[data-kat]");if(fk){st.kat=fk.dataset.kat;fSync();return}
 const fd=t.closest("[data-diet]");if(fd){const d=fd.dataset.diet;st.diet=st.diet.includes(d)?st.diet.filter(x=>x!==d):[...st.diet,d];fSync();return}
 const fx=t.closest("[data-fx]");if(fx){st.x=st.x===fx.dataset.fx?"":fx.dataset.fx;fSync();return}
 if(t.id==="freset"){st.kat="alle";st.diet=[];st.x="";st.sort="standard";st.q="";const qi=document.getElementById("q");if(qi)qi.value="";fSync();return}
