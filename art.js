@@ -686,3 +686,35 @@
   };
   W.tabSvg = (k) => (T[k] ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${T[k]()}</svg>` : "");
 })(typeof window !== "undefined" ? window : globalThis);
+/* Teil 6: Baumarkt, Metro, Sonstiges */
+(function (G) {
+  const W = G.WART, M = W.M, INK = "#2b211a";
+  let N = 0; const uid = () => "f" + (N++).toString(36);
+  const E = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+  const hatch = (id, ang, gap, w) => `<pattern id="${id}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})"><path d="M0 0V${gap}" stroke="${INK}" stroke-width="${w}"/></pattern>`;
+  function solid(d, fill, o = {}) {
+    const u = uid(), ox = o.ox ?? 7, oy = o.oy ?? 6, sw = o.sw ?? 1.6, op = o.op ?? 0.78, gap = o.gap ?? 2.3, hw = o.hw ?? 0.8;
+    let defs = hatch(u + "h", 38, gap, hw) + `<mask id="${u}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path d="${d}" fill="#fff"/><path d="${d}" transform="translate(${-ox} ${-oy})" fill="#000"/></mask>`;
+    if (o.inner) defs += `<clipPath id="${u}c"><path d="${d}"/></clipPath>`;
+    let s = `<defs>${defs}</defs><path d="${d}" fill="${fill}"/>`;
+    if (o.tone) s += `<path d="${d}" fill="${o.tone}" mask="url(#${u}m)"/>`;
+    s += `<path d="${d}" fill="url(#${u}h)" mask="url(#${u}m)" opacity="${op}"/>`;
+    if (o.inner) s += `<g clip-path="url(#${u}c)">${o.inner}</g>`;
+    if (sw) s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    return s;
+  }
+  const line = (d, w = 0.8, c = INK, ex = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${ex}/>`;
+  const txt = (x, y, t, sz, c = "#fff", f = "Georgia,serif") => `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" fill="${c}" font-family="${f}" font-weight="700">${t}</text>`;
+  M.baumarkt = () => `<g transform="rotate(-35 50 50)">` + solid("M46 30h8v60h-8z", "#b07a44", { tone: "#8a5a2c", ox: 3, oy: 0, inner: line("M48 40v44", 0.6) }) + solid("M26 18h44c4 0 6 3 6 7v6c0 4-2 6-6 6H26c-6 0-10-4-10-9s4-10 10-10z", "#9aa4aa", { tone: "#6f7a80", ox: 0, oy: 5, inner: line("M28 22h40", 1, "#fff") }) + "</g>" + `<g transform="rotate(40 50 50)">` + solid("M47 50h6v32h-6z", "#c9d1d6", { ox: 2, oy: 0, sw: 1.2 }) + solid("M42 20h16l-2 30H44z", "#d24a2a", { tone: "#a5341a", ox: 3, oy: 0, inner: line("M46 26v20M50 26v20M54 26v20", 0.7) }) + "</g>";
+  M.schraube = () => `<g transform="rotate(-30 50 50)">` + solid("M30 20h40l-4 12H34z", "#c9d1d6", { tone: "#8f999f", ox: 0, oy: 4, inner: line("M50 21v10", 2.2) }) + solid("M42 32h16v40l-8 14-8-14z", "#b8c1c6", { tone: "#8f999f", ox: 4, oy: 0, inner: [38, 46, 54, 62, 70].map((y) => line(`M40 ${y}l20 4`, 1.2)).join("") }) + "</g>";
+  M.batterie = () => `<g transform="rotate(-20 50 50)">` + solid("M30 26h40v58H30z", "#2b2b2b", { tone: "#111", ox: 6, oy: 0, inner: `<path d="M30 26h40v20H30z" fill="#e0a21c"/>` + line("M36 60h28", 0.6, "#666") }) + solid("M44 18h12v8H44z", "#c9d1d6", { ox: 2, oy: 0, sw: 1.2 }) + line("M50 32v8M46 36h8", 2, "#2b2b2b") + "</g>";
+  M.erde = () => solid("M24 34c8-4 44-4 52 0l4 52H20z", "#6f8a3a", { tone: "#4f6a24", inner: `<path d="M30 52h40v22H30z" fill="#e9dcc0" stroke="${INK}" stroke-width=".8"/>` + line("M36 60h28M36 66h18", 0.8) }) + solid("M28 34c4-10 40-10 44 0z", "#5a3a22", { ox: 0, oy: 3, sw: 1.2 }) + line("M50 28c0-8 2-12 8-16", 1.6, "#3c6a1e") + solid("M58 12c6-2 12 0 14 4-6 2-12 2-14-4z", "#7fb04a", { ox: 1, oy: 1, sw: 1 }) + solid("M50 20c-6-4-12-4-14 0 6 3 10 3 14 0z", "#7fb04a", { ox: 1, oy: 1, sw: 1 });
+  M.sonstiges = M.tasche;
+  const BADGE = W.BADGE; BADGE.metro = ["#0a2a5c", "Metro", "#ffd400"];
+  const base = W.storeSvg;
+  W.storeSvg = (k) => {
+    const pic = { baumarkt: "baumarkt", sonstiges: "sonstiges" }[k];
+    if (pic && M[pic]) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="22" fill="#faf5ea" stroke="${INK}" stroke-width="2"/><g transform="translate(8 8) scale(.84)">${M[pic]()}</g></svg>`;
+    return base(k);
+  };
+})(typeof window !== "undefined" ? window : globalThis);
