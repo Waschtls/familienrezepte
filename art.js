@@ -666,3 +666,23 @@
   }
   W.cookScene = cookScene; W.stepKind = stepKind; W.COOK = S;
 })(typeof window !== "undefined" ? window : globalThis);
+/* Teil 5: Reiter-Icons – gezeichnet, für kleine Größen mit kräftiger Kontur und wenig Schraffur */
+(function (G) {
+  const W = G.WART, INK = "#2b211a";
+  const L = (d, w = 3, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const F = (d, f, w = 3.2) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const sh = (d, c = INK, op = 0.35) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" opacity="${op}" stroke-linecap="round"/>`;
+  const T = {
+    // aufgeschlagenes Kochbuch mit Lesebändchen
+    rezepte: () => F("M8 26c14-6 28-6 42 4 14-10 28-10 42-4v56c-14-6-28-6-42 4-14-10-28-10-42-4z", "#1a3a2a") + F("M13 24c12-4 25-3 37 6v54c-12-8-25-9-37-5z", "#fbf6ea", 2.6) + F("M87 24c-12-4-25-3-37 6v54c12-8 25-9 37-5z", "#fbf6ea", 2.6) + [38, 47, 56, 65].map((y) => sh(`M19 ${y - 4}c8-2 16-1 24 3M57 ${y - 1}c8-4 16-5 24-3`)).join("") + F("M66 28v26l5-4 5 4V26", "#c8372d", 2) + L("M50 30v54", 2.6),
+    // Kalenderblatt mit Ringen und einem markierten Tag
+    woche: () => F("M14 22h72v66H14z", "#fbf6ea") + F("M14 22h72v18H14z", "#c8372d") + [30, 50, 70].map((x) => F(`M${x - 3} 12h6v16h-6z`, "#9aa4aa", 2.2)).join("") + [[28, 54], [44, 54], [60, 54], [74, 54], [28, 70], [44, 70], [60, 70]].map(([x, y]) => `<rect x="${x - 5}" y="${y - 4}" width="10" height="8" rx="2" fill="${INK}" opacity=".22"/>`).join("") + F("M69 64h12v12H69z", "#e9c46a", 2.4),
+    // Preisschild mit Prozent
+    angebote: () => F("M12 48V18c0-3 3-6 6-6h30l40 40c3 3 3 7 0 10L62 88c-3 3-7 3-10 0z", "#e9c46a") + `<circle cx="28" cy="28" r="6" fill="#fbf6ea" stroke="${INK}" stroke-width="3"/>` + L("M58 46L42 68", 3.4, "#c8372d") + `<circle cx="44" cy="48" r="4.6" fill="none" stroke="#c8372d" stroke-width="3.2"/><circle cx="58" cy="66" r="4.6" fill="none" stroke="#c8372d" stroke-width="3.2"/>` + sh("M20 44V22M24 50l34 34"),
+    // Glühbirne
+    wissen: () => F("M50 8c-18 0-30 13-30 29 0 11 6 18 12 24 4 4 6 8 6 13h24c0-5 2-9 6-13 6-6 12-13 12-24 0-16-12-29-30-29z", "#f6d36a") + `<path d="M32 30c3-9 10-14 18-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>` + L("M42 74l2-18 6 6 6-6 2 18", 2.2) + F("M37 74h26v8H37zM39 82h22v7H39z", "#9aa4aa", 2.6) + L("M44 93h12", 3),
+    // Weidenkorb mit Gemüse
+    einkauf: () => (W.M.bauer ? `<g transform="translate(-2 -4) scale(1.04)">${W.M.bauer()}</g>` : ""),
+  };
+  W.tabSvg = (k) => (T[k] ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${T[k]()}</svg>` : "");
+})(typeof window !== "undefined" ? window : globalThis);
