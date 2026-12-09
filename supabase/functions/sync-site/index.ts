@@ -1,6 +1,9 @@
+// deno-lint-ignore-file no-explicit-any
 // Waschtl's Schmankerl: gleicht die Seiten von waschtls-schmankerl.de mit der App ab.
 // Liest die Sitemap, holt Titel und Beschreibung jeder Nicht-Rezept-Seite und legt sie in shared_docs (col "seiten") ab.
-// Meldet außerdem Rezepte der Website, die noch nicht im App-Grundstock sind (shared_docs col "seiten_meta", id "stand").
+// Rezepte: Die Website ist die einzige Quelle. Jede Rezeptseite gibt ihre Daten als JSON (<script id="ws-app-data">) aus;
+// sie werden ins App-Format umgewandelt und in shared_docs (col "rezepte") geschrieben. App-eigene Felder (Bildmotiv, Farbe,
+// Brotzeit, Einfrieren …) bleiben erhalten. Rezepte, die es auf der Website nicht mehr gibt, werden nur gemeldet, nicht gelöscht.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 const SITE = "https://www.waschtls-schmankerl.de";
 const UA = "WaschtlsSchmankerl-App/1.0 (Abgleich eigener Website)";
@@ -41,6 +44,35 @@ async function cookbook(): Promise<{ list: unknown[]; kats: unknown[]; diets: un
   return null;
 }
 
+// ── Umwandlung Website-Rezept -> App-Format ──
+const FR: Record<string, number>={"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125};
+const UNITS=["kg","g","mg","ml","l","cl","EL","TL","Msp.","Msp","Prise","Prisen","Pck.","Päckchen","Pkg.","Dose","Dosen","Glas","Gläser","Becher","Bund","Stück","Stk.","Scheibe","Scheiben","Zehe","Zehen","Tasse","Tassen","Handvoll","Spritzer","Schuss","Tropfen","cm"];
+const GF_RE=/mehl|mix (it|b|c|pane)|hafer|brühe|fond|sauce|soße|tamari|sojasoße|paniermehl|panko|semmelbrösel|backpulver|hefe|schoko|kuvertüre|nudel|pasta|spaghetti|brot|toast|brösel|wurst|salami|schinken|würstchen|cornflakes|müsli|granola|streusel|kekse|stärke|grieß|bulgur|couscous|\bmalz|senf|ketchup|gewürzmischung|garam|curry|bouillon|tortilla|wraps|bagel|brezel|knödel|gnocchi|mayonnaise|sprinkles|streudeko|nutella|zuckerrübensirup|proteinpulver|glutenfrei|\bgf\b|etikett/i;
+function num(s: string): number | null {s=s.replace(",",".");let v=0,m;if((m=s.match(/^(\d+(?:\.\d+)?)?\s*([¼½¾⅓⅔⅛])?$/))){if(m[1])v+=parseFloat(m[1]);if(m[2])v+=FR[m[2]];return v||null}return null}
+function parseIng(str: string, head?: string): any[] {let s=String(str).trim().replace(/\s+/g," ");let gf=0,opt=false;const om=s.match(/^(\()?\s*optional:?\s*(.*)$/i);if(om){s=om[2];if(om[1])s=s.replace(/\)\s*$/,"");opt=true}
+  const mm=s.match(/^(?:ca\.\s*)?((?:\d+(?:[.,]\d+)?)?\s*[¼½¾⅓⅔⅛]?)(?:\s*[–-]\s*(?:\d+(?:[.,]\d+)?|[¼½¾⅓⅔⅛]))?\s*(.*)$/);
+  let a=null,u="",n=s;if(mm&&mm[1].trim()){a=num(mm[1].trim());n=mm[2];const rng=s.match(/^(?:ca\.\s*)?[\d.,¼½¾⅓⅔⅛\s]+[–-]\s*[\d.,¼½¾⅓⅔⅛]+/);
+    const uu=UNITS.find((x: string)=>n===x||n.startsWith(x+" "));if(uu){u=uu.replace(/^Stk\.$/,"Stück");n=n.slice(uu.length).trim()}
+    if(rng){n=n+" ("+rng[0].replace(/^ca\.\s*/,"").trim()+(u?" "+u:"")+")"}}
+  if(/^→/.test(n)&&head)n=head.replace(/\s*\(.*$/,"")+" "+n;
+  n=n.replace(/^,\s*/,"").replace(/^→\s*/,"").trim()||s;n=n.charAt(0).toUpperCase()===n.charAt(0)&&/^[A-ZÄÖÜ][a-zäöüß]+\s/.test(n)&&/^(Frische|Frisches|Frischer|Gehackte|Geriebener|Geriebene|Weiche|Kalte|Warme|Weiße|Rote|Grüne)\b/.test(n)?n.charAt(0).toLowerCase()+n.slice(1):n;
+  const base=n.split(/\(| oder /)[0];if(GF_RE.test(base)||/\bGF\b|glutenfrei|etikett/i.test(n))gf=1;
+  if(opt&&!/optional/i.test(n))n+=" (optional)";
+  return gf?[a,u,n,1]:[a,u,n]}
+function groups(zutaten: string[]): any[] {const g: any[]=[];let cur: any=null,raw: string[]=[];const fin=()=>{if(!cur)return;if(raw.length>1&&raw.every((t: string)=>/^[\d.,¼½¾\s]+[a-zA-Z.]*\s*→/.test(t))){const h=cur[0].replace(/\s*\(.*$/,"");const inner=(cur[0].match(/\(([^)]*)\)/)||[])[1];const first=parseIng(raw[0].split("→")[0].trim()+" "+(inner?inner.split(",")[0]:h),cur[0]);first[2]=(inner?inner.split(",")[0].trim():h)+" ("+raw.map((t: string)=>t.replace(/\s+/g," ").trim()).join("; ")+")";cur[1]=[first]}};
+for(const z of zutaten||[]){const t=String(z).trim();if(!t)continue;if(/^—/.test(t)){fin();cur=[t.replace(/^—\s*/,""),[]];raw=[];g.push(cur);continue}if(!cur){cur=["Zutaten",[]];raw=[];g.push(cur)}cur[1].push(parseIng(t,cur[0]));raw.push(t)}fin();return g.filter((x: any)=>x[1].length)}
+const short=(n: string)=>String(n).split(/[,(]/)[0].replace(/\b(glutenfreie[rsn]?|zertifiziert|GF-?)\s*/gi,"").trim();
+function toApp(o: any, old: any): any {const g=groups(o.zutaten);const fl=[...new Set(g.flatMap((x: any)=>x[1]).filter((x: any)=>x[3]).map((x: any)=>short(x[2])).filter(Boolean))];
+  const c: string[]=[];if(fl.length)c.push("Mit Ähren-Symbol kaufen oder Etikett prüfen: "+fl.join(", ")+".");if(o.infoBox)c.push(o.infoBox);
+  const r=Object.assign({},old||{},{id:"ws-"+o.slug,t:String(o.title).replace(/\s*\((glutenfrei|gf)\)\s*$/i,""),min:parseInt(o.minuten)||((old||{}).min)||30,base:parseFloat(o.portionen)||4,unit:o.einheit||"Portionen",inc:o.portionenSchritt||1,
+    lead:o.tagline||((old||{}).lead)||"",g,s:(o.zubereitung||[]).map(String),p:(o.tipps||[]).map(String),c,src:"https://waschtls-schmankerl.de/rezepte/"+o.slug,srcn:"Waschtls Schmankerl",site:1});
+  if(o.heroImage)r.img="https://www.waschtls-schmankerl.de"+o.heroImage;
+  if(!old){r.cat=o.kat||"";r.tags=[];r.freeze=false;r.box="nein";r.tint="#f3e6c8"}
+  return r}
+
+
+async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const x = q.shift()!; try { await fn(x); } catch { /* weiter */ } } })); }
+
 Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const force = new URL(req.url).searchParams.get("force") === "1" && req.headers.get("x-cron") === "1";
@@ -77,14 +109,31 @@ Deno.serve(async (req) => {
     const gone = (old ?? []).map((r: any) => r.id).filter((id: string) => !keep.has(id));
     if (gone.length) await admin.from("shared_docs").delete().eq("col", "seiten").in("id", gone);
   }
-  const { data: have } = await admin.from("shared_docs").select("id").eq("col", "rezepte");
-  const known = new Set((have ?? []).map((r: any) => r.id));
+  // Rezepte von der Website übernehmen
+  const { data: have } = await admin.from("shared_docs").select("id,data").eq("col", "rezepte");
+  const oldById = new Map((have ?? []).map((r: any) => [r.id, r.data]));
+  const recRows: { col: string; id: string; data: Record<string, unknown>; updated_at: string }[] = [];
+  const recErr: string[] = [];
+  await pool(recipeSlugs, 6, async (id) => {
+    const slug = id.slice(3);
+    const r = await fetch(SITE + "/rezepte/" + slug, { headers: { "User-Agent": UA } });
+    if (!r.ok) { recErr.push(slug + ": HTTP " + r.status); return; }
+    const m = (await r.text()).match(/<script type="application\/json" id="ws-app-data">([\s\S]*?)<\/script>/);
+    if (!m) { recErr.push(slug + ": keine Rezeptdaten"); return; }
+    const o = JSON.parse(m[1]); o.slug = slug;
+    const app = toApp(o, oldById.get(id));
+    if (!app.g.length || !app.s.length) { recErr.push(slug + ": leer"); return; }
+    recRows.push({ col: "rezepte", id, data: app, updated_at: new Date().toISOString() });
+  });
+  if (recRows.length) { const { error } = await admin.from("shared_docs").upsert(recRows); if (error) recErr.push("Speichern: " + error.message); }
+  const known = new Set([...(have ?? []).map((r: any) => r.id), ...recRows.map((r) => r.id)]);
+  const nurApp = [...oldById.keys()].filter((k) => !recipeSlugs.includes(k as string));
   let cb: Awaited<ReturnType<typeof cookbook>> = null, cbErr: string | null = null;
   try { cb = await cookbook(); } catch (e) { cbErr = String((e as Error).message ?? e); }
   if (cb && cb.list.length) await admin.from("shared_docs").upsert({ col: "seiten_meta", id: "kochbuch", data: { at: new Date().toISOString(), ...cb }, updated_at: new Date().toISOString() });
   const slugs = new Set([...recipeSlugs, ...((cb?.list ?? []) as any[]).map((x) => "ws-" + x.slug)]);
   const fehlend = [...slugs].filter((s) => !known.has(s));
-  const report = { at: new Date().toISOString(), seiten: rows.length, rezepte_website: slugs.size, rezepte_fehlend: fehlend, kochbuch: cb ? cb.list.length : 0, kochbuch_fehler: cbErr };
+  const report = { at: new Date().toISOString(), seiten: rows.length, rezepte_uebernommen: recRows.length, rezepte_neu: recRows.filter((r) => !oldById.has(r.id)).map((r) => r.id), rezepte_fehler: recErr, rezepte_nur_in_app: nurApp, rezepte_website: slugs.size, rezepte_fehlend: fehlend, kochbuch: cb ? cb.list.length : 0, kochbuch_fehler: cbErr };
   await admin.from("shared_docs").upsert({ col: "seiten_meta", id: "stand", data: report, updated_at: report.at });
   return json({ ok: true, ...report });
 });
