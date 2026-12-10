@@ -537,6 +537,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
 .sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .set .seg{max-width:420px}.set .seg:not(.seg1){grid-template-columns:repeat(3,1fr)}
+.row3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}.micb{margin:6px 0 4px}.micb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dbox{margin:8px 0 12px}.dh{font:700 13px var(--fb);letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px;opacity:.8}.dl{display:block;padding:3px 8px;margin:2px 0;border-radius:6px;font:400 14px/1.45 var(--fb);white-space:pre-wrap}.dl.add{background:light-dark(#e3f3e6,#1f3a27)}.dl.del{background:light-dark(#fbe4e0,#4a2420);text-decoration:line-through;opacity:.9}.dl.same{opacity:.55}.warn{padding:8px 10px;border-radius:10px;background:light-dark(#fdf1d3,#4a3d18);font:500 14px/1.4 var(--fb)}
 .htile{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:16px;border-radius:16px;background:var(--brand);color:#fff;text-decoration:none}
 .htile span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.htile small{font:700 11px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .htile b{font:700 18px/1.25 var(--fd)}.htile i{font:500 13px/1.35 var(--fb);font-style:normal;opacity:.85}.htile em{font-style:normal;font-size:26px;opacity:.8}
@@ -839,7 +841,7 @@ app.innerHTML=`<div class="dhero hasimg" style="--tint:${r.tint}"><div class="dp
 ${r.c.length?`<div class="warn"><h3>Zöliakie-Check</h3><ul>${r.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
 ${r.p.length?`<div class="tips"><h3>Vorbereiten und Aufbewahren</h3><ul>${r.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
 <p class="src">${r.src?`Quelle: <a href="${esc(r.src)}" rel="noopener">${esc(r.srcn||new URL(r.src).hostname)}</a>`:`Quelle: ${esc(r.srcn||"eigenes Rezept")}`}${r.id.startsWith("ws-")?". Dein eigenes Rezept.":r.imported?". Per KI importiert und auf Gluten geprüft – bitte die Hinweise oben gegenlesen.":", auf Gluten geprüft."} Tippe einen Schritt an, um ihn abzuhaken.</p>
-<button class="btn" data-pdf style="margin-top:10px">Als PDF speichern oder teilen</button>${r.imported&&cloudDb?'<button class="btn danger" id="delr">Rezept löschen</button>':""}</section></div></div></div>`;
+${String(r.id).startsWith("ws-")&&r.raw?`<a class="btn" href="#edit/${esc(r.id)}" style="margin-top:10px">Rezept anpassen</a> `:""}<button class="btn" data-pdf style="margin-top:10px">Als PDF speichern oder teilen</button>${r._ed?`<p class="meta">Angepasst von euch: ${r._ed==="online"?"veröffentlicht, wartet auf den Abgleich":r._ed==="freigabe"?"wartet auf Freigabe":"Entwurf"}. <a href="#freigaben">Zur Freigabe</a></p>`:""}${r.imported&&cloudDb?'<button class="btn danger" id="delr">Rezept löschen</button>':""}</section></div></div></div>`;
 wakeInit()}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SKIP=/^(Salz|kochendes|Rührei|Limette|Olivenöl zum)/;
@@ -1004,6 +1006,7 @@ ${SETROWS.map(([h,rows])=>`<h3 class="sgh">${h}</h3><div class="wlist">${rows.ma
 <h2 class="osec">Beim Öffnen zeigen</h2><div class="seg segs" role="radiogroup" aria-label="Startseite">${STARTS.filter(([k])=>k==="rezepte"||on(k)).map(([k,l])=>`<button role="radio" data-start="${k}" aria-selected="${startGet()===k}" aria-checked="${startGet()===k}">${l}</button>`).join("")}</div>
 <h2 class="osec">Darstellung</h2><div class="seg" role="radiogroup" aria-label="Darstellung">${[["hell","Hell"],["dunkel","Dunkel"],["auto","Wie Gerät"]].map(([k,l])=>`<button role="radio" data-theme-set="${k}" aria-selected="${themeGet()===k}" aria-checked="${themeGet()===k}">${l}</button>`).join("")}</div>
 ${on("start")?`<a class="htile" href="#start"><span><small>Zöliakie, frisch diagnostiziert</small><b>Neu diagnostiziert</b><i>Checkliste für die ersten Wochen, Schritt für Schritt</i></span><em aria-hidden="true">›</em></a>`:""}${on("helfer")?`<h2 class="osec">Zum Weitergeben</h2><a class="htile" href="#helfer"><span><b>Betreuer-Karte und Gastgeber-Kit</b><i>Angaben eintragen und per WhatsApp teilen</i></span><em aria-hidden="true">›</em></a>`:""}
+${sb&&HH?`<h2 class="osec">Rezepte</h2><a class="htile" href="#freigaben"><span><b>Rezepte zur Freigabe</b><i>Eigene Anpassungen an Website-Rezepten prüfen und veröffentlichen${EDS.length?" ("+EDS.length+" offen)":""}</i></span><em aria-hidden="true">›</em></a>`:""}
 ${on("woche")?`<h2 class="osec">Familie und Gäste</h2><form id="famf" class="fam"><label class="lab" for="famin">Familie (wird beim Planen standardmäßig ausgewählt)</label><textarea id="famin" class="fi grow" rows="1" autocomplete="off">${esc(fam.join(", "))}</textarea><label class="lab" for="guestin">Gäste, in Klammern die Personenzahl für die Portionen</label><textarea id="guestin" class="fi grow" rows="1" autocomplete="off">${esc(guests.join(", "))}</textarea><button class="btn">Speichern</button></form>`:""}
 ${on("angebote")?`<h2 class="osec">Ort für Prospekte</h2><form id="ortf" class="ortf"><input id="orti" class="fi" value="${esc(ortGet())}" aria-label="Ort für Prospekte" autocomplete="address-level2"><button type="button" class="btn geo" data-geo aria-label="Standort verwenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Standort</button><button class="btn pri">Speichern</button></form><p class="meta">„Standort“ fragt einmal die Position ab und ermittelt daraus den Ort über OpenStreetMap; gespeichert wird nur der Ortsname.</p>`:""}
 ${sb&&HH?`<h2 class="osec">Haushalt und Teilen</h2>${hhBox()}`:""}
@@ -1234,6 +1237,206 @@ const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length
 async function recipePdf(r,btn){const lab=btn&&btn.textContent;busy(btn,true,"PDF wird erstellt …");try{await pdfFonts();const hero=await pdfHero(r);const pages=pdfLayout(r,hero);
 for(const p of pages){const bl=await new Promise(ok=>p.cv.toBlob(ok,"image/jpeg",.9));p.jpg=new Uint8Array(await bl.arrayBuffer());p.cv.width=p.cv.height=0}
 const pdf=pdfBuild(pages,r.t+" – Waschtl’s Schmankerl");const nm="Waschtls-Schmankerl-"+r.t.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,"-").replace(/^-|-$/g,"")+".pdf";saveFile(nm,pdf,"application/pdf");toast("Rezept als PDF bereit")}catch(x){console.error(x);toast("PDF konnte nicht erstellt werden")}finally{busy(btn,false,lab)}}
+/* Rezepte anpassen, zur Freigabe vorlegen, auf die Website übernehmen.
+   Die Umwandlung Website-Text -> App-Rezept ist eine Kopie aus supabase/functions/sync-site (toApp). Beide müssen gleich bleiben. */
+const edToApp=(()=>{
+const FR = { "\xBC": 0.25, "\xBD": 0.5, "\xBE": 0.75, "\u2153": 1 / 3, "\u2154": 2 / 3, "\u215B": 0.125 };
+const UNITS = ["kg", "g", "mg", "ml", "l", "cl", "EL", "TL", "Msp.", "Msp", "Prise", "Prisen", "Pck.", "P\xE4ckchen", "Pkg.", "Dose", "Dosen", "Glas", "Gl\xE4ser", "Becher", "Bund", "St\xFCck", "Stk.", "Scheibe", "Scheiben", "Zehe", "Zehen", "Tasse", "Tassen", "Handvoll", "Spritzer", "Schuss", "Tropfen", "cm"];
+const GF_RE = /mehl|mix (it|b|c|pane)|hafer|brühe|fond|sauce|soße|tamari|sojasoße|paniermehl|panko|semmelbrösel|backpulver|hefe|schoko|kuvertüre|nudel|pasta|spaghetti|brot|toast|brösel|wurst|salami|schinken|würstchen|cornflakes|müsli|granola|streusel|kekse|stärke|grieß|bulgur|couscous|\bmalz|senf|ketchup|gewürzmischung|garam|curry|bouillon|tortilla|wraps|bagel|brezel|knödel|gnocchi|mayonnaise|sprinkles|streudeko|nutella|zuckerrübensirup|proteinpulver|glutenfrei|\bgf\b|etikett/i;
+function num(s) {
+  s = s.replace(",", ".");
+  let v = 0, m;
+  if (m = s.match(/^(\d+(?:\.\d+)?)?\s*([¼½¾⅓⅔⅛])?$/)) {
+    if (m[1]) v += parseFloat(m[1]);
+    if (m[2]) v += FR[m[2]];
+    return v || null;
+  }
+  return null;
+}
+function parseIng(str, head) {
+  let s = String(str).trim().replace(/\s+/g, " ");
+  let gf = 0, opt = false;
+  const om = s.match(/^(\()?\s*optional:?\s*(.*)$/i);
+  if (om) {
+    s = om[2];
+    if (om[1]) s = s.replace(/\)\s*$/, "");
+    opt = true;
+  }
+  const mm = s.match(/^(?:ca\.\s*)?((?:\d+(?:[.,]\d+)?)?\s*[¼½¾⅓⅔⅛]?)(?:\s*[–-]\s*(?:\d+(?:[.,]\d+)?|[¼½¾⅓⅔⅛]))?\s*(.*)$/);
+  let a = null, u = "", n = s;
+  if (mm && mm[1].trim()) {
+    a = num(mm[1].trim());
+    n = mm[2];
+    const rng = s.match(/^(?:ca\.\s*)?[\d.,¼½¾⅓⅔⅛\s]+[–-]\s*[\d.,¼½¾⅓⅔⅛]+/);
+    const uu = UNITS.find((x) => n === x || n.startsWith(x + " "));
+    if (uu) {
+      u = uu.replace(/^Stk\.$/, "St\xFCck");
+      n = n.slice(uu.length).trim();
+    }
+    if (rng) {
+      n = n + " (" + rng[0].replace(/^ca\.\s*/, "").trim() + (u ? " " + u : "") + ")";
+    }
+  }
+  if (/^→/.test(n) && head) n = head.replace(/\s*\(.*$/, "") + " " + n;
+  n = n.replace(/^,\s*/, "").replace(/^→\s*/, "").trim() || s;
+  n = n.charAt(0).toUpperCase() === n.charAt(0) && /^[A-ZÄÖÜ][a-zäöüß]+\s/.test(n) && /^(Frische|Frisches|Frischer|Gehackte|Geriebener|Geriebene|Weiche|Kalte|Warme|Weiße|Rote|Grüne)\b/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n;
+  const base = n.split(/\(| oder /)[0];
+  if (GF_RE.test(base) || /\bGF\b|glutenfrei|etikett/i.test(n)) gf = 1;
+  if (opt && !/optional/i.test(n)) n += " (optional)";
+  return gf ? [a, u, n, 1] : [a, u, n];
+}
+function groups(zutaten) {
+  const g = [];
+  let cur = null, raw = [];
+  const fin = () => {
+    if (!cur) return;
+    if (raw.length > 1 && raw.every((t) => /^[\d.,¼½¾\s]+[a-zA-Z.]*\s*→/.test(t))) {
+      const h = cur[0].replace(/\s*\(.*$/, "");
+      const inner = (cur[0].match(/\(([^)]*)\)/) || [])[1];
+      const first = parseIng(raw[0].split("\u2192")[0].trim() + " " + (inner ? inner.split(",")[0] : h), cur[0]);
+      first[2] = (inner ? inner.split(",")[0].trim() : h) + " (" + raw.map((t) => t.replace(/\s+/g, " ").trim()).join("; ") + ")";
+      cur[1] = [first];
+    }
+  };
+  for (const z of zutaten || []) {
+    const t = String(z).trim();
+    if (!t) continue;
+    if (/^—/.test(t)) {
+      fin();
+      cur = [t.replace(/^—\s*/, ""), []];
+      raw = [];
+      g.push(cur);
+      continue;
+    }
+    if (!cur) {
+      cur = ["Zutaten", []];
+      raw = [];
+      g.push(cur);
+    }
+    cur[1].push(parseIng(t, cur[0]));
+    raw.push(t);
+  }
+  fin();
+  return g.filter((x) => x[1].length);
+}
+const short = (n) => String(n).split(/[,(]/)[0].replace(/\b(glutenfreie[rsn]?|zertifiziert|GF-?)\s*/gi, "").trim();
+function toApp(o, old) {
+  const g = groups(o.zutaten);
+  const fl = [...new Set(g.flatMap((x) => x[1]).filter((x) => x[3]).map((x) => short(x[2])).filter(Boolean))];
+  const c = [];
+  if (fl.length) c.push("Mit \xC4hren-Symbol kaufen oder Etikett pr\xFCfen: " + fl.join(", ") + ".");
+  if (o.infoBox) c.push(o.infoBox);
+  const r = Object.assign({}, old || {}, {
+    id: "ws-" + o.slug,
+    t: String(o.title).replace(/\s*\((glutenfrei|gf)\)\s*$/i, ""),
+    min: parseInt(o.minuten) || (old || {}).min || 30,
+    base: parseFloat(o.portionen) || 4,
+    unit: o.einheit || "Portionen",
+    inc: o.portionenSchritt || 1,
+    lead: o.tagline || (old || {}).lead || "",
+    raw: { minuten: parseInt(o.minuten) || 0, portionen: parseFloat(o.portionen) || 0, einheit: o.einheit || "Portionen", tagline: o.tagline || "", zutaten: (o.zutaten || []).map(String), zubereitung: (o.zubereitung || []).map(String), tipps: (o.tipps || []).map(String), infoBox: o.infoBox || "" },
+    g,
+    s: (o.zubereitung || []).map(String),
+    p: (o.tipps || []).map(String),
+    c,
+    src: "https://waschtls-schmankerl.de/rezepte/" + o.slug,
+    srcn: "Waschtls Schmankerl",
+    site: 1
+  });
+  if (o.heroImage) r.img = "https://www.waschtls-schmankerl.de" + o.heroImage;
+  if (!old) {
+    r.cat = o.kat || "";
+    r.tags = [];
+    r.freeze = false;
+    r.box = "nein";
+    r.tint = "#f3e6c8";
+  }
+  return r;
+}
+return toApp})();
+let EDS=LS("rz-edits")||[],edCol=null,LASTDOCS=null;
+const edOf=id=>EDS.find(x=>x.id===id);
+const EDF=["minuten","portionen","einheit","tagline","zutaten","zubereitung","tipps","infoBox"];
+const EDLB={minuten:"Minuten",portionen:"Portionen",einheit:"Einheit",tagline:"Kurzbeschreibung",zutaten:"Zutaten",zubereitung:"Zubereitung",tipps:"Tipps",infoBox:"Hinweis-Box"};
+const EDA=["zutaten","zubereitung","tipps"];
+const edPick=o=>{const x={};EDF.forEach(k=>{x[k]=o&&o[k]!=null?o[k]:(EDA.includes(k)?[]:"")});return x};
+const edSame=(a,b)=>JSON.stringify(edPick(a))===JSON.stringify(edPick(b));
+async function edSave(id,d){if(edCol){await edCol.doc(id).set(d)}else{EDS=EDS.filter(x=>x.id!==id).concat([Object.assign({id},d)]);SS("rz-edits",EDS);edRebuild()}}
+async function edDel(id){if(edCol){await edCol.doc(id).delete()}else{EDS=EDS.filter(x=>x.id!==id);SS("rz-edits",EDS);edRebuild()}}
+function edApply(r){const e=EDS.find(x=>x.id===r.id);if(!e||!e.draft||!r.raw)return r;const d=Object.assign({},r.raw,e.draft);
+try{const n=edToApp({slug:String(r.id).slice(3),title:r.t,minuten:d.minuten,portionen:d.portionen,einheit:d.einheit,portionenSchritt:r.inc,tagline:d.tagline,heroImage:null,zutaten:d.zutaten,zubereitung:d.zubereitung,tipps:d.tipps,infoBox:d.infoBox,kat:r.cat},r);n.raw=r.raw;n._ed=e.st;return cleanR(n)}catch(x){return r}}
+function buildR(){if(!LASTDOCS)return;const all=LASTDOCS.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r&&r.t&&Array.isArray(r.g)&&Array.isArray(r.s)).map(cleanR);
+const nT=t=>String(t).toLowerCase().replace(/[^a-zäöüß]/g,"");
+/* Veröffentlichte Anpassungen: stimmt die Website-Fassung inzwischen überein, ist der Entwurf erledigt */
+all.forEach(r=>{const e=EDS.find(x=>x.id===r.id);if(e&&e.st==="online"&&r.raw&&edSame(r.raw,e.draft)&&!e._del){e._del=1;edDel(e.id).catch(()=>{})}});
+const ws=new Map(all.filter(r=>String(r.id).startsWith("ws-")).map(r=>[nT(r.t),r]));
+for(const k in DUPS)delete DUPS[k];const keep=all.filter(r=>{if(String(r.id).startsWith("ws-"))return true;const w=ws.get(nT(r.t));if(w){DUPS[r.id]=Object.assign({},w,{id:r.id,_alias:w.id});return false}return true}).map(edApply);
+R.splice(0,R.length,...keep.sort((a,b)=>String(a.t).localeCompare(String(b.t),"de")))}
+function edRebuild(){buildR();const h=location.hash;if(h===""||h.startsWith("#r-")||h==="#freigaben")route();}
+const edLines=t=>String(t||"").split("\n").map(x=>x.replace(/[<>]/g,"").replace(/\s+/g," ").trim()).filter(Boolean);
+const edTxt=a=>(a||[]).join("\n");
+function edRead(){const g=id=>{const el=document.getElementById(id);return el?el.value:""};const n=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)&&x>0?x:0};
+return {minuten:Math.round(n(g("e-minuten"))),portionen:n(g("e-portionen")),einheit:g("e-einheit").replace(/[<>]/g,"").trim().slice(0,20),tagline:g("e-tagline").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,400),zutaten:edLines(g("e-zutaten")).slice(0,60).map(x=>x.slice(0,160)),zubereitung:edLines(g("e-zubereitung")).slice(0,30).map(x=>x.slice(0,600)),tipps:edLines(g("e-tipps")).slice(0,12).map(x=>x.slice(0,500)),infoBox:g("e-infoBox").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,800)}}
+function editPage(id){const r=R.find(x=>x.id===id);if(!r||!r.raw){location.replace("#");return}const e=edOf(id)||{};const d=Object.assign({},r.raw,e.draft||{});
+const ta=(k,l,rows,hint,mic)=>`<label class="lab" for="e-${k}">${l}</label>${hint?`<p class="meta" style="margin:0 0 4px">${hint}</p>`:""}<textarea id="e-${k}" class="fi" rows="${rows}" autocomplete="off" spellcheck="true">${esc(Array.isArray(d[k])?edTxt(d[k]):d[k])}</textarea>${mic?`<button type="button" class="btn micb" data-dict="e-${k}">Diktieren</button>`:""}`;
+app.innerHTML=`<div class="wrap top set"><div class="sethead"><a class="rb small" href="#r-${esc(id)}" aria-label="Zurück zum Rezept"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rezept anpassen</h1></div>
+<p class="meta"><b>${esc(r.t)}</b>. Deine Änderungen gelten sofort in der App. Auf die Website kommen sie erst, wenn du sie unter „Rezepte zur Freigabe“ freigibst.</p>
+<form id="edf" class="fam" data-id="${esc(id)}">
+<div class="row3"><div><label class="lab" for="e-portionen">Menge</label><input id="e-portionen" class="fi" type="number" inputmode="decimal" step="any" min="1" max="200" value="${esc(d.portionen)}"></div><div><label class="lab" for="e-einheit">Einheit</label><input id="e-einheit" class="fi" maxlength="20" value="${esc(d.einheit)}" autocomplete="off"></div><div><label class="lab" for="e-minuten">Minuten</label><input id="e-minuten" class="fi" type="number" inputmode="numeric" min="1" max="1000" value="${esc(d.minuten)}"></div></div>
+${ta("tagline","Kurzbeschreibung",3,"",true)}
+${ta("zutaten","Zutaten",12,"Eine Zutat pro Zeile, z. B. „250 g Reismehl“. Gruppen-Überschrift mit „— “ davor, z. B. „— Teig“. Beim Diktieren „neue Zeile“ sagen.",true)}
+${ta("zubereitung","Zubereitung",10,"Ein Schritt pro Zeile.",true)}
+${ta("tipps","Tipps und Aufbewahren",5,"Ein Tipp pro Zeile.",true)}
+${ta("infoBox","Hinweis zum Glutenfrei-Einkauf",4,"Was beim Einkauf oder Zubereiten zu prüfen ist (Etikett, Kreuzkontamination).",true)}
+<button class="btn pri" data-act="save">Entwurf speichern</button> <button class="btn" data-act="vorlegen">Zur Freigabe vorlegen</button>
+${e.draft?`<button type="button" class="btn danger" id="edreset">Auf die Website-Fassung zurücksetzen</button>`:""}
+<p class="meta">Der Entwurf liegt im Haushalt, alle sehen ihn. Zutaten und Mengen vor der Freigabe auf Gluten prüfen.</p></form></div>`;window.scrollTo(0,0)}
+const DIKT={on:false,rec:null,id:null};
+function dictFix(t){let s=" "+String(t)+" ";[[/\skilogramm\s/gi," kg "],[/\sgramm\s/gi," g "],[/\smilliliter\s/gi," ml "],[/\sliter\s/gi," l "],[/\s(esslöffel|essloeffel)\s/gi," EL "],[/\s(teelöffel|teeloeffel)\s/gi," TL "],[/\s(ein halber|eine halbe|ein halbes)\s/gi," ½ "],[/\sein viertel\s/gi," ¼ "],[/\seine prise\s/gi," 1 Prise "],[/\sgrad\s/gi," °C "],[/\s(neue zeile|nächste zeile|nächster punkt|absatz)[\s.,]/gi,"\n"]].forEach(([a,b])=>{s=s.replace(a,b)});
+return s.split("\n").map(l=>l.trim().replace(/[.,;]$/,"").replace(/^(\p{L}+)\s/u,(m,w)=>NUMW[w.toLowerCase()]!=null?NUMW[w.toLowerCase()]+" ":m)).join("\n")}
+function dictStop(){try{DIKT.rec&&DIKT.rec.stop()}catch(e){}}
+function dictBtn(){document.querySelectorAll("[data-dict]").forEach(b=>{const on=DIKT.on&&DIKT.id===b.dataset.dict;b.classList.toggle("on",on);b.textContent=on?"Ich höre zu … antippen zum Beenden":"Diktieren"})}
+function dictStart(id){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const ta=document.getElementById(id);if(!ta)return;
+if(DIKT.on){const same=DIKT.id===id;dictStop();if(same)return}
+if(!SR){ta.focus();toast("Tippe auf das Mikrofon der Tastatur, dann kannst du hier hineinsprechen.",4500);return}
+const r=new SR();r.lang="de-DE";r.interimResults=false;r.continuous=true;DIKT.rec=r;DIKT.id=id;
+r.onresult=e=>{let add="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)add+=e.results[i][0].transcript+" ";if(!add)return;const fx=dictFix(add).trim();const cur=ta.value;ta.value=(cur&&!/\n$/.test(cur)?cur+" ":cur)+fx}
+r.onerror=e=>{DIKT.on=false;dictBtn();if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Kein Zugriff aufs Mikrofon. Alternativ das Mikrofon der Tastatur nutzen.",4500);else if(e.error==="no-speech")toast("Nichts gehört, bitte nochmal.")};
+r.onend=()=>{DIKT.on=false;ta.value=ta.value.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n");dictBtn()};
+try{r.start();DIKT.on=true;dictBtn()}catch(x){DIKT.on=false;dictBtn()}}
+function edDiffLines(a,b){const n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+const o=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){o.push(["=",a[i]]);i++;j++}else if(L[i+1][j]>=L[i][j+1]){o.push(["-",a[i++]])}else o.push(["+",b[j++]])}while(i<n)o.push(["-",a[i++]]);while(j<m)o.push(["+",b[j++]]);return o}
+function edDiffHtml(base,draft){const out=[];EDF.forEach(k=>{const a=base[k],b=draft[k];if(JSON.stringify(a)===JSON.stringify(b))return;
+if(Array.isArray(a)||Array.isArray(b)){const ops=edDiffLines(a||[],b||[]);out.push(`<h4 class="dh">${EDLB[k]}</h4>`+ops.map(([t,x])=>`<span class="dl ${t==="+"?"add":t==="-"?"del":"same"}">${t==="+"?"+ ":t==="-"?"− ":""}${esc(x)}</span>`).join(""))}
+else out.push(`<h4 class="dh">${EDLB[k]}</h4><span class="dl del">${esc(a||"leer")}</span><span class="dl add">${esc(b||"leer")}</span>`)});return out.join("")||`<p class="meta">Kein Unterschied.</p>`}
+const EDST={entwurf:"Entwurf",freigabe:"Zur Freigabe",online:"Freigegeben, wartet auf den Abgleich"};
+function freigaben(){const l=[...EDS].sort((a,b)=>(b.ts||0)-(a.ts||0));
+app.innerHTML=`<div class="wrap top set"><div class="sethead"><a class="rb small" href="#einstellungen" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rezepte zur Freigabe</h1></div>
+<p class="meta">Hier liegen deine Anpassungen an Website-Rezepten. Mit „Auf die Website übernehmen“ wird die Änderung veröffentlicht, die Website ist in etwa zwei Minuten aktuell. Die App zieht sie nachts nach, bis dahin gilt deine Fassung hier schon.</p>
+${l.length?l.map(e=>{const r=R.find(x=>x.id===e.id);const cur=r&&r.raw;const stale=cur&&e.base&&!edSame(e.base,cur)&&e.st!=="online";
+return `<section class="hcard" data-ed="${esc(e.id)}"><span class="hk">${EDST[e.st]||"Entwurf"}</span><h3>${esc(e.t||(r&&r.t)||e.id)}</h3>
+${stale?`<p class="warn">Die Website-Fassung hat sich seit deinem Entwurf geändert. Beim Übernehmen werden die Felder unten durch deine Fassung ersetzt.</p>`:""}
+<div class="dbox">${edDiffHtml(e.base||{},e.draft||{})}</div>
+${e.st==="freigabe"?`<label class="srow plain"><span><b>Zutaten und Hinweise auf Gluten geprüft</b><small>Erst dann lässt sich die Änderung übernehmen.</small></span><input type="checkbox" class="sw" data-chk></label><div class="hbtns"><button class="btn pri" data-pub="${esc(e.id)}" disabled>Auf die Website übernehmen</button><button class="btn" data-back="${esc(e.id)}">Zurück zum Entwurf</button><button class="btn danger" data-drop="${esc(e.id)}">Verwerfen</button></div>`
+:e.st==="online"?`<p class="meta">Die Änderung ist auf der Website veröffentlicht. Sobald der Abgleich sie zurückgeholt hat, verschwindet dieser Eintrag von selbst.</p>`
+:`<div class="hbtns"><a class="btn" href="#edit/${esc(e.id)}">Weiter bearbeiten</a><button class="btn pri" data-vor="${esc(e.id)}">Zur Freigabe vorlegen</button><button class="btn danger" data-drop="${esc(e.id)}">Verwerfen</button></div>`}</section>`}).join(""):`<section class="hcard"><h3>Nichts offen</h3><p>Öffne ein Rezept von der Website und tippe auf „Rezept anpassen“. Mengen, Zutaten und Schritte kannst du eintippen oder diktieren.</p></section>`}</div>`;window.scrollTo(0,0)}
+async function edPublish(id,btn){const e=edOf(id);if(!e||e.st!=="freigabe")return;if(!sb){toast("Dafür brauchst du die Cloud-Anmeldung.",4000);return}const lab=btn.textContent;btn.disabled=true;btn.textContent="Wird übertragen …";
+try{const {data,error}=await sb.functions.invoke("publish-recipe",{body:{id}});let msg=data&&data.error;if(!msg&&error){try{const j=await error.context.json();msg=j&&j.error}catch(x){msg=error.message}}
+if(error||!data||!data.ok){toast(msg==="kein_token"?"Der GitHub-Zugang ist noch nicht hinterlegt (Supabase-Secret GITHUB_TOKEN).":"Übertragung nicht geklappt"+(msg?": "+String(msg).slice(0,80):""),6000);btn.disabled=false;btn.textContent=lab;return}
+await edSave(id,Object.assign({},e,{st:"online",pub:Date.now()}));toast("Veröffentlicht. Auf der Website in etwa 2 Minuten sichtbar.",5000)}catch(x){toast("Übertragung nicht geklappt");btn.disabled=false;btn.textContent=lab}}
+app.addEventListener("submit",async ev=>{if(ev.target.id!=="edf")return;ev.preventDefault();const id=ev.target.dataset.id;const r=R.find(x=>x.id===id);if(!r||!r.raw)return;const act=ev.submitter&&ev.submitter.dataset.act||"save";const d=edRead();
+if(edSame(d,r.raw)){const old=edOf(id);if(old)await edDel(id);toast("Keine Änderung zur Website-Fassung");location.hash="#r-"+id;return}
+if(!d.zutaten.length||!d.zubereitung.length){toast("Zutaten und Zubereitung dürfen nicht leer sein.",4000);return}
+const old=edOf(id);await edSave(id,{slug:id.slice(3),t:r.t,st:act==="vorlegen"?"freigabe":"entwurf",draft:d,base:old&&old.base||edPick(r.raw),ts:Date.now()});
+toast(act==="vorlegen"?"Zur Freigabe vorgelegt":"Entwurf gespeichert");location.hash=act==="vorlegen"?"#freigaben":"#r-"+id});
+app.addEventListener("click",async ev=>{const t=ev.target;const dc=t.closest&&t.closest("[data-dict]");if(dc){dictStart(dc.dataset.dict);return}
+if(t.id==="edreset"){const id=t.closest("form").dataset.id;if(confirm("Deine Anpassung verwerfen und die Website-Fassung wieder anzeigen?")){await edDel(id);toast("Zurückgesetzt");location.hash="#r-"+id}return}
+const pb=t.closest&&t.closest("[data-pub]");if(pb){edPublish(pb.dataset.pub,pb);return}
+const bk=t.closest&&t.closest("[data-back]");if(bk){const e=edOf(bk.dataset.back);if(e)await edSave(e.id,Object.assign({},e,{st:"entwurf"}));return}
+const vo=t.closest&&t.closest("[data-vor]");if(vo){const e=edOf(vo.dataset.vor);if(e)await edSave(e.id,Object.assign({},e,{st:"freigabe",ts:Date.now()}));return}
+const dr=t.closest&&t.closest("[data-drop]");if(dr){if(confirm("Diese Anpassung verwerfen? Die Website-Fassung bleibt, wie sie ist.")){await edDel(dr.dataset.drop);toast("Verworfen")}return}});
+app.addEventListener("change",ev=>{const c=ev.target;if(!c.matches||!c.matches("[data-chk]"))return;const b=c.closest("section").querySelector("[data-pub]");if(b)b.disabled=!c.checked});
+
 let PUBOPEN=false;
 function pubClose(){PUBOPEN=false;gate.hidden=true;gate.className="";gate.innerHTML=""}
 function pubShow(h){const kind=h.charAt(0);const d=kind==="w"?wkClean(b64d(h.slice(2))):hlpClean(b64d(h.slice(2))||{});PUBOPEN=true;document.getElementById("gear").hidden=true;gate.className="pubmode";gate.hidden=false;
@@ -1442,12 +1645,10 @@ app.innerHTML=`<div class="wview"><div class="wbar"><a class="rb small" href="#w
 function startCloud(h){gate.hidden=true;gate.innerHTML="";const db=makeDb(sb,h.id);cloudDb=db;startData(db)}
 function startData(db){const col=db.collection("einkauf");dbc=col;items=[];sync="laden";refresh();
 const timer=setTimeout(()=>{if(!loaded){sync="wartet";refresh()}},10000);
-db.collection("rezepte").onSnapshot(s=>{const sig=s.docs.map(d=>d.id+(d.data()||{}).t).join("|");if(sig===startData.sig)return;startData.sig=sig;
-{const all=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r&&r.t&&Array.isArray(r.g)&&Array.isArray(r.s)).map(cleanR);const nT=t=>String(t).toLowerCase().replace(/[^a-zäöüß]/g,"");const ws=new Map(all.filter(r=>String(r.id).startsWith("ws-")).map(r=>[nT(r.t),r]));
-// Eigene Rezepte, die inzwischen auf der Website stehen: Website-Fassung gilt, alte ID bleibt für Wochenplan und Favoriten erreichbar
-for(const k in DUPS)delete DUPS[k];const keep=all.filter(r=>{if(String(r.id).startsWith("ws-"))return true;const w=ws.get(nT(r.t));if(w){DUPS[r.id]=Object.assign({},w,{id:r.id,_alias:w.id});return false}return true});
-R.splice(0,R.length,...keep.sort((a,b)=>String(a.t).localeCompare(String(b.t),"de")))}
+db.collection("rezepte").onSnapshot(s=>{const sig=s.docs.map(d=>d.id+(d.data()||{}).t+((d.data()||{}).raw?"r":"")).join("|");if(sig===startData.sig)return;startData.sig=sig;
+LASTDOCS=s.docs;buildR();
 const h=location.hash.slice(1);const ae=document.activeElement;if(!(ae&&ae.id==="q")&&(h===""||h.startsWith("r-")))route();else if(h===""&&typeof grid==="function")grid()},()=>{});
+edCol=db.collection("edits");EDS=[];edCol.onSnapshot(s=>{EDS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));edRebuild()},()=>{});
 prodCol=db.collection("produkte");PRODS=[];prodCol.onSnapshot(s=>{PRODS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(location.hash==="#produkte")prodList();else if(location.hash==="#einkauf")shop()},()=>{});
 planCol=db.collection("plan");plan={};planCol.onSnapshot(s=>{const np={};s.docs.forEach(d=>{np[d.id]=d.data()||{}});plan=np;if(location.hash==="#woche"&&!pe&&!pq)week();else if((!location.hash||location.hash==="#")&&typeof homeTop==="function")homeTop()},()=>{});
 famRef=db.doc("meta/familie");famRef.onSnapshot(d=>{const n=d.exists&&(d.data()||{}).names;const gs=d.exists&&(d.data()||{}).guests;const bz=d.exists&&(d.data()||{}).brotzeit;bzWho=typeof bz==="string"?bz.slice(0,40):null;try{SLOTS[2][1]=bzWho?"Brotzeit "+bzWho+" / Vorkochen":"Brotzeit / Vorkochen"}catch(x){}if(Array.isArray(gs))guests=gs.map(x=>String(x).slice(0,40));if(Array.isArray(n)&&n.length){fam=n.map(x=>String(x).slice(0,40));if(location.hash==="#woche"&&!pe&&!pq)week()}},()=>{});
@@ -1684,7 +1885,7 @@ function route(){const h=location.hash.slice(1);if(h.startsWith("k=")||h.startsW
 const TABH={woche:"woche",angebote:"angebote",wissen:"wissen",einkauf:"einkauf"};if(TABH[h]&&!on(h)){location.replace("#");return}if(h==="helfer"&&!on("helfer")||h==="start"&&!on("start")||h==="produkte"&&!on("produkte")){location.replace("#");return}
 applyShow();document.getElementById("gear").hidden=!(h===""||["woche","angebote","wissen","einkauf"].includes(h));const enterWeek=h==="woche"&&lastH!=="woche";lastH=h;if(enterWeek){const nm=nextMeal();wk=Math.round((new Date(isoMon(nm.k)+"T12:00:00")-monday(0))/6048e5)}const r=h.startsWith("r-")&&R.find(x=>x.id===h.slice(2));
 badge();const cur=h==="einstellungen"?"":(h==="einkauf"||h==="produkte")?"t2":h==="woche"?"t3":h==="angebote"?"t4":(h==="wissen"||h.startsWith("w/")||h==="helfer"||h==="start")?"t5":"t1";["t1","t2","t3","t4","t5"].forEach(t=>document.getElementById(t).setAttribute("aria-current",t===cur?"page":"false"));
-if(h==="einkauf")shop();else if(h==="woche"){week();if(enterWeek)setTimeout(()=>{const x=document.querySelector(".slot.next");if(x&&x.scrollIntoView)try{x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},60)}else if(h==="angebote")offers();else if(h==="wissen")wissen();else if(h==="einstellungen")settings();else if(h==="helfer")helfer();else if(h==="start")starter();else if(h==="produkte")produkte();else if(h.startsWith("w/"))seite(h.slice(1));else if(h.startsWith("koch-")&&R.find(x=>x.id===h.slice(5)))cook(R.find(x=>x.id===h.slice(5)));else if(r)detail(r);else home();if(!h.startsWith("koch-"))cookEnd()}
+if(h==="einkauf")shop();else if(h==="woche"){week();if(enterWeek)setTimeout(()=>{const x=document.querySelector(".slot.next");if(x&&x.scrollIntoView)try{x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},60)}else if(h==="angebote")offers();else if(h==="wissen")wissen();else if(h==="einstellungen")settings();else if(h==="helfer")helfer();else if(h==="start")starter();else if(h==="produkte")produkte();else if(h==="freigaben")freigaben();else if(h.startsWith("edit/"))editPage(h.slice(5));else if(h.startsWith("w/"))seite(h.slice(1));else if(h.startsWith("koch-")&&R.find(x=>x.id===h.slice(5)))cook(R.find(x=>x.id===h.slice(5)));else if(r)detail(r);else home();if(!h.startsWith("koch-"))cookEnd()}
 const sh=document.getElementById("sheet");
 const FAM_DEF=["Ich"];const GUEST_DEF=["Oma (1)","Freunde (2)"];let bzWho=null;const BZ=()=>bzWho&&fam.includes(bzWho)?[bzWho]:[...fam];
 let guests=LS("rz-guests")||GUEST_DEF,fam=LS("rz-fam")||FAM_DEF,plan=LS("rz-plan")||{},planCol=null,famRef=null,wk=0,pe=null;

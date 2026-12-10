@@ -65,7 +65,7 @@ const short=(n: string)=>String(n).split(/[,(]/)[0].replace(/\b(glutenfreie[rsn]
 function toApp(o: any, old: any): any {const g=groups(o.zutaten);const fl=[...new Set(g.flatMap((x: any)=>x[1]).filter((x: any)=>x[3]).map((x: any)=>short(x[2])).filter(Boolean))];
   const c: string[]=[];if(fl.length)c.push("Mit Ähren-Symbol kaufen oder Etikett prüfen: "+fl.join(", ")+".");if(o.infoBox)c.push(o.infoBox);
   const r=Object.assign({},old||{},{id:"ws-"+o.slug,t:String(o.title).replace(/\s*\((glutenfrei|gf)\)\s*$/i,""),min:parseInt(o.minuten)||((old||{}).min)||30,base:parseFloat(o.portionen)||4,unit:o.einheit||"Portionen",inc:o.portionenSchritt||1,
-    lead:o.tagline||((old||{}).lead)||"",g,s:(o.zubereitung||[]).map(String),p:(o.tipps||[]).map(String),c,src:"https://waschtls-schmankerl.de/rezepte/"+o.slug,srcn:"Waschtls Schmankerl",site:1});
+    lead:o.tagline||((old||{}).lead)||"",raw:{minuten:parseInt(o.minuten)||0,portionen:parseFloat(o.portionen)||0,einheit:o.einheit||"Portionen",tagline:o.tagline||"",zutaten:(o.zutaten||[]).map(String),zubereitung:(o.zubereitung||[]).map(String),tipps:(o.tipps||[]).map(String),infoBox:o.infoBox||""},g,s:(o.zubereitung||[]).map(String),p:(o.tipps||[]).map(String),c,src:"https://waschtls-schmankerl.de/rezepte/"+o.slug,srcn:"Waschtls Schmankerl",site:1});
   if(o.heroImage)r.img="https://www.waschtls-schmankerl.de"+o.heroImage;
   if(!old){r.cat=o.kat||"";r.tags=[];r.freeze=false;r.box="nein";r.tint="#f3e6c8"}
   return r}
