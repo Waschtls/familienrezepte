@@ -1926,7 +1926,7 @@ const FAM_DEF=["Ich"];const GUEST_DEF=["Oma (1)","Freunde (2)"];let bzWho=null;c
 let guests=LS("rz-guests")||GUEST_DEF,fam=LS("rz-fam")||FAM_DEF,plan=LS("rz-plan")||{},planCol=null,famRef=null,wk=0,pe=null;
 const BZ_OFF=[5,6];
 const bzOff=d=>BZ_OFF.includes(d.getDay());
-function eff(k,s,p){p=p||plan[k]||{};const o=p[s];if(o||s!=="brotzeit")return o;const d=new Date(k+"T12:00:00");if(bzOff(d))return null;const v=new Date(d);v.setDate(v.getDate()-1);const a=(plan[iso(v)]||{}).abend;if(a&&!a.out&&(a.r||a.txt))return {r:a.r||null,txt:a.txt||"",note:"",who:BZ(),_auto:1};return null}
+function eff(k,s,p){p=p||plan[k]||{};const o=p[s];if(o||s!=="brotzeit")return o;const d=new Date(k+"T12:00:00");if(bzOff(d))return null;const a=p.abend;if(a&&!a.out&&(a.r||a.txt))return {r:a.r||null,txt:a.txt||"",note:"",who:BZ(),_auto:1};return null}
 const SLOTS=[["mittag","Mittag"],["abend","Abend"],["brotzeit","Brotzeit / Vorkochen"],["snack","Snack / Kuchen"]];
 const gname=g=>String(g).replace(/\s*\(\d+\)\s*$/,"");const gw=g=>{const m=String(g).match(/\((\d+)\)\s*$/);return m?+m[1]:1};
 const people=()=>[...fam,...guests.map(gname)];
@@ -1940,7 +1940,7 @@ function kw(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(
 function weekDays(){const m=monday(wk);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
 function slotName(e){if(!e)return "";if(e.out)return "Essen gehen"+(e.txt?": "+String(e.txt):"")+(e.note?" · "+String(e.note):"");const r=e.r&&R.find(x=>x.id===e.r);const b=r?r.t:String(e.txt||"");return b?b+(e.note?" · "+String(e.note):""):""}
 const FORK='<svg class="outi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M17 3c-2 1.5-3 4-3 7h3v11"/></svg>';
-const xHtml=e=>(e&&e._auto?`<span class="sx"><i>vom Abendessen davor, antippen zum Ändern</i></span>`:"")+(Array.isArray(e&&e.x)&&e.x.length?`<span class="sx">${e.x.map(o=>`<span><b>${esc(o.l)}:</b> ${esc(o.t)}</span>`).join("")}</span>`:"");
+const xHtml=e=>(e&&e._auto?`<span class="sx"><i>wie das Abendessen, antippen zum Ändern</i></span>`:"")+(Array.isArray(e&&e.x)&&e.x.length?`<span class="sx">${e.x.map(o=>`<span><b>${esc(o.l)}:</b> ${esc(o.t)}</span>`).join("")}</span>`:"");
 function whoHtml(e){const w=(Array.isArray(e.who)?e.who:[]).map(n=>`<i title="${esc(n)}">${esc(String(n).charAt(0))}</i>`).join("");const aw=Array.isArray(e.away)&&e.away.length?`<span class="away">${esc(e.away.join(", "))} auswärts</span>`:"";return `<span class="who">${w}${aw}</span>`}
 function week(){const days=weekDays();const today=iso(new Date());const NX=nextMeal();
 const cm=monday(0);const offs=new Set([-1,0,1,2,3]);Object.keys(plan).forEach(k=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&Object.keys(plan[k]||{}).length){offs.add(Math.round((new Date(isoMon(k)+"T12:00:00")-cm)/6048e5))}});offs.add(wk);
