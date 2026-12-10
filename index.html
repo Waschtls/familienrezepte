@@ -574,7 +574,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .fzl-ul{list-style:none;margin:0;padding:0}.fzi{border-top:1px solid var(--line);padding:12px 16px}
 .fzh{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.fzh .cb{flex:none;margin-top:2px}.fzh span{display:flex;flex-direction:column;gap:3px;min-width:0}.fzh b{font:600 15px/1.35 var(--fb)}.fzh small{font:500 13.5px/1.45 var(--fb);color:var(--muted)}
 .fzi.fzd .fzh b{text-decoration:line-through;opacity:.6}.fzi.fzd .fzh small{opacity:.7}
-.fzlinks{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0 36px}.fzl{font:600 14px var(--fb);color:var(--green);text-decoration:none;padding:6px 0}
+.fzlinks{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0 36px}.fzl{font:600 14px var(--fb);color:var(--green);text-decoration:none;padding:6px 0}.fzb{border:0;background:var(--green);color:var(--on-pri);border-radius:10px;padding:10px 14px;font:700 14px var(--fb);cursor:pointer;min-height:40px}
 .fzsrc a{color:var(--green);font-weight:600}.fzsrc{padding-left:18px;margin:0 0 14px}.fzsrc li{margin:0 0 6px}
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pitem{border:1px solid var(--line);border-left-width:5px;border-radius:14px;background:var(--surface);padding:12px 14px}
@@ -1053,7 +1053,7 @@ const BACK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 const FZ_SRC=[
 {id:"a",t:"Die ersten Tage",s:"Sicher werden, nicht perfekt",i:[
 {id:"a1",t:"Glutenhaltiges aussortieren oder klar trennen",w:"Weizen, Dinkel, Roggen, Gerste und Triticale sind raus, auch als Malz, Stärke oder Extrakt. Alles andere darf bleiben, ihr müsst nicht die halbe Küche ausräumen.",l:[["Was sofort weg muss","/wissen/erstdiagnose#sofort"]]},
-{id:"a2",t:"Eine erste Einkaufsliste mit wenigen Basics",w:"Ein Mehl-Mix, glutenfreie Pasta, Brot und Brühe reichen für den Start. Was fehlt, merkt ihr in den nächsten Wochen von selbst.",l:[["Erste Einkaufsliste","/wissen/erstdiagnose#einkaufsliste"],["Einkauf öffnen","#einkauf"]]},
+{id:"a2",t:"Eine erste Einkaufsliste mit wenigen Basics",w:"Ein Mehl-Mix, glutenfreie Pasta, Brot und Brühe reichen für den Start. Was fehlt, merkt ihr in den nächsten Wochen von selbst.",l:[["Muster-Einkaufsliste übernehmen","@liste"],["Mehr dazu","/wissen/erstdiagnose#einkaufsliste"]]},
 {id:"a3",t:"Die Küche vor Krümeln schützen",w:"Eigener Toaster oder Toastertasche, eigene Butter und eigener Aufstrich, saubere Bretter und Töpfe, Glutenfreies zuerst zubereiten.",l:[["Küche einrichten","/wissen/erstdiagnose#kueche"],["Kreuzkontamination","/wissen/kreuzkontamination"]]},
 {id:"a4",t:"Ernährungsberatung anfragen",w:"Eine Beratung durch eine Fachkraft mit Zöliakie-Erfahrung ist einer der wichtigsten Schritte nach der Diagnose. Fragt bei eurer Krankenkasse, ob sie Kosten übernimmt.",l:[["Fachkräfte der DZG","https://www.dzg-online.de/ernaehrungsfachkraefte"]]}]},
 {id:"b",t:"Die ersten zwei Wochen",s:"Alltag organisieren",i:[
@@ -1074,7 +1074,7 @@ const FZ_SRC=[
 {id:"d2",t:"Konsequent bleiben",w:"Die Darmschleimhaut erholt sich nur, wenn nicht immer wieder kleine Mengen Gluten dazukommen. „Meistens glutenfrei“ reicht nicht.",l:[["Warum das wichtig ist","/wissen/erstdiagnose#erholung"]]}]}];
 let FZ=Object.assign({d:{}},LS("rz-fz")||{});if(!FZ.d||typeof FZ.d!=="object")FZ.d={};
 const FZ_ALL=FZ_SRC.flatMap(g=>g.i);
-const fzLink=([l,h])=>/^https:\/\//.test(h)?`<a class="fzl" href="${esc(h)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`:h.charAt(0)==="#"?`<a class="fzl" href="${esc(h)}">${esc(l)} ›</a>`:`<a class="fzl" href="${esc(SITE+h)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`;
+const fzLink=([l,h])=>h==="@liste"?`<button type="button" class="fzb" data-fzliste>${esc(l)}</button>`:/^https:\/\//.test(h)?`<a class="fzl" href="${esc(h)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`:h.charAt(0)==="#"?`<a class="fzl" href="${esc(h)}">${esc(l)} ›</a>`:`<a class="fzl" href="${esc(SITE+h)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`;
 const fzDone=()=>FZ_ALL.filter(x=>FZ.d[x.id]).length;
 function fzBar(){const n=fzDone(),t=FZ_ALL.length;return `<div class="fzbar" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}" aria-label="Fortschritt"><i style="width:${Math.round(n/t*100)}%"></i></div><p class="meta fzn" id="fzn">${n===t?"Alles erledigt. Gut gemacht.":n+" von "+t+" erledigt"}</p>`}
 function starter(){const firstOpen=FZ_SRC.findIndex(g=>g.i.some(x=>!FZ.d[x.id]));
@@ -1085,6 +1085,14 @@ ${FZ_SRC.map((g,gi)=>`<details class="fzg"${gi===firstOpen||firstOpen<0&&gi===0?
 <p class="meta" style="margin-top:18px">Allgemeine Information, sie ersetzt keine ärztliche oder ernährungsfachliche Beratung. Dein Fortschritt bleibt auf diesem Gerät und wird nirgends gespeichert.</p>
 <h2 class="osec">Quellen</h2><ul class="fzsrc"><li><a href="${SITE}/wissen/erstdiagnose" target="_blank" rel="noopener">Zöliakie Erstdiagnose – Was jetzt?</a> (waschtls-schmankerl.de)</li><li><a href="https://www.dzg-online.de" target="_blank" rel="noopener">Deutsche Zöliakie-Gesellschaft (DZG)</a></li><li><a href="https://register.awmf.org/de/leitlinien/detail/021-021" target="_blank" rel="noopener">S2k-Leitlinie Zöliakie, DGVS/AWMF 021-021</a></li></ul>
 <p><button class="btn" id="fzreset">Haken zurücksetzen</button></p></div>`}
+
+/* Muster-Einkaufsliste: nach der Website-Liste „Die erste Einkaufsliste“; Haken setzen, dann auf die Liste */
+function openStarterList(){const now=Date.now();
+const L=[["Mehl glutenfrei, Mischung (z. B. Mix It)","1 Packung","Mehl und Backen"],["Xanthan","1 Packung","Mehl und Backen"],["Flohsamenschalen","1 Packung","Mehl und Backen"],
+["Glutenfreie Pasta","2 Packungen","Grundnahrung"],["Glutenfreies Toastbrot","1 Packung","Grundnahrung"],["Glutenfreie Cornflakes oder Müsli","1 Packung","Grundnahrung"],["Glutenfreie Sojasoße (Tamari)","1 Flasche","Grundnahrung"],["Glutenfreie Brühwürfel","1 Packung","Grundnahrung"],
+["Toastertasche","1 Stück","Küche"],["Eigenes Schneidebrett","1 Stück","Küche"],["Eigenes Nudelsieb","1 Stück","Küche"]];
+const arr=L.map(([n,a,r],i)=>({n,a,r,gf:r!=="Küche",s:r==="Küche"?"sonstiges":(classify(n)||null),done:false,t:now+i}));const have=new Set(items.filter(i=>!i.done).map(i=>norm(i.n)));
+wz={arr,on:have,dish:0,title:"Erste Einkaufsliste",intro:"Das reicht für den Start, nach den Tipps auf waschtls-schmankerl.de. Mit Haken kommt es auf die Liste. Was ihr schon habt, einfach abhaken. Alles Weitere merkt ihr in den nächsten Wochen.",sel:arr.map(x=>!have.has(norm(x.n)))};renderWz();sh.hidden=false;document.body.style.overflow="hidden"}
 
 /* Geprüfte Produkte: Merkliste des Haushalts, ausdrücklich keine Freigabe */
 let PRODS=LS("rz-prod")||[],prodCol=null;const PQ={q:"",edit:null,st:"ok"};
@@ -1116,6 +1124,7 @@ try{await prodSave(id,d)}catch(x){return}PQ.edit=null;PQ.st="ok";PQ.stSet=false;
 /* Starter, Produkte, Wochenplan-Link, Export: Klicks */
 app.addEventListener("click",async e=>{const t=e.target;
 const fz=t.closest("[data-fz]");if(fz){FZ.d[fz.dataset.fz]=fz.checked;if(!fz.checked)delete FZ.d[fz.dataset.fz];SS("rz-fz",FZ);const li=fz.closest("li");if(li)li.classList.toggle("fzd",fz.checked);const f=document.getElementById("fzn");if(f){const b=document.querySelector(".fzbar");if(b){const n=fzDone(),tt=FZ_ALL.length;b.setAttribute("aria-valuenow",n);b.firstElementChild.style.width=Math.round(n/tt*100)+"%"}f.textContent=fzDone()===FZ_ALL.length?"Alles erledigt. Gut gemacht.":fzDone()+" von "+FZ_ALL.length+" erledigt"}document.querySelectorAll("[data-fzc]").forEach(c=>{const g=FZ_SRC.find(x=>x.id===c.dataset.fzc);c.textContent=g.i.filter(x=>FZ.d[x.id]).length+"/"+g.i.length});return}
+if(t.closest("[data-fzliste]")){openStarterList();return}
 if(t.id==="fzreset"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Wirklich zurücksetzen?";return}FZ.d={};SS("rz-fz",FZ);starter();return}
 const ps=t.closest("[data-pst]");if(ps){PQ.st=ps.dataset.pst;PQ.stSet=true;document.querySelectorAll("[data-pst]").forEach(b=>{const on_=b.dataset.pst===PQ.st;b.setAttribute("aria-selected",on_);b.setAttribute("aria-checked",on_)});const h=document.getElementById("pst-h");if(h)h.textContent=PST[PQ.st][1];return}
 if(t.id==="pcancel"){PQ.edit=null;PQ.st="ok";PQ.stSet=false;produkte();return}
@@ -1665,8 +1674,8 @@ wz={arr,on,dish:new Set(raw.map(x=>x.t)).size,sel:arr.map(x=>!x._skip&&!on.has(n
 function wzBtn(){const k=wz.sel.filter(Boolean).length;return k?`${k} ${k===1?"Zutat":"Zutaten"} auf die Einkaufsliste`:"Nichts ausgewählt"}
 function renderWz(){const grp=[...STORES.map(x=>[x.k,x.n]),[null,"Noch zuordnen"]].map(([k,n])=>[k,n,wz.arr.map((x,i)=>[x,i]).filter(([x])=>(okS(x.s)?x.s:null)===k)]).filter(g=>g[2].length);
 sh.innerHTML=`<div class="sh-bg" data-wzx></div><div class="sh-in wz" role="dialog" aria-label="Zutaten der Woche"><div class="grab"></div>
-<div class="sh-h"><h2 style="flex:1;font-size:24px">Zutaten der Woche</h2><button type="button" class="x" data-wzx aria-label="Schließen">✕</button></div>
-<p class="meta">${wz.dish} ${wz.dish===1?"Gericht":"Gerichte"}, ${wz.arr.length} Zutaten, gleiche Zutaten zusammengezählt. Mit Haken kommt es auf die Liste. Was ihr daheim habt, einfach abhaken.</p>
+<div class="sh-h"><h2 style="flex:1;font-size:24px">${esc(wz.title||"Zutaten der Woche")}</h2><button type="button" class="x" data-wzx aria-label="Schließen">✕</button></div>
+<p class="meta">${wz.intro?esc(wz.intro):`${wz.dish} ${wz.dish===1?"Gericht":"Gerichte"}, ${wz.arr.length} Zutaten, gleiche Zutaten zusammengezählt. Mit Haken kommt es auf die Liste. Was ihr daheim habt, einfach abhaken.`}</p>
 <div class="sugrow" style="margin:10px 0 2px"><button type="button" class="chip" data-wzall="1">Alle</button><button type="button" class="chip" data-wzall="0">Keine</button></div>
 ${grp.map(([k,n,l])=>`<h3 class="wzh"><span>${storeImg(k)?`<img class="sbadge" src="${storeImg(k)}" alt="">`:""}${esc(n)}</span><small>${l.length}</small></h3>${l.map(([x,i])=>`<label class="wzr"><input type="checkbox" class="cb" data-wz="${i}" ${wz.sel[i]?"checked":""}>${icon(x.n)}<span class="tx"><b>${esc(x.n)}</b>${x.gf?'<span class="gf">Ähre prüfen</span>':""}${wz.on.has(norm(x.n))?'<span class="pr">steht schon drauf</span>':""}${x._skip?'<span class="pr">Vorrat</span>':""}<small class="rz">${[x.a,x.r].filter(Boolean).map(esc).join(" · ")}</small></span></label>`).join("")}`).join("")}
 <div class="wzf"><button class="btn pri" data-wzok>${wzBtn()}</button></div></div>`}
