@@ -991,16 +991,22 @@ const NUMW={ein:1,eine:1,einen:1,einmal:1,zwei:2,drei:3,vier:4,"fünf":5,sechs:6
 const UNW={kilo:"kg",kilogramm:"kg",kg:"kg",gramm:"g",g:"g",liter:"l",l:"l",milliliter:"ml",ml:"ml",packung:"Packung",packungen:"Packungen",packerl:"Packung",flasche:"Flasche",flaschen:"Flaschen",dose:"Dose",dosen:"Dosen",glas:"Glas","gläser":"Gläser",becher:"Becher",bund:"Bund","stück":"Stück",netz:"Netz",beutel:"Beutel",tafel:"Tafel",tafeln:"Tafeln",rolle:"Rolle",rollen:"Rollen"};
 function speechItems(t){return String(t||"").replace(/[.!?]/g,",").split(/,|\s+und\s+|\s+sowie\s+|\s+außerdem\s+|\s+dann\s+noch\s+|\s+noch\s+/i).map(x=>x.trim().replace(/^(noch|bitte|und|dann|wir brauchen|ich brauche|kauf|kaufen)\s+/i,"").trim()).filter(x=>x.length>1).slice(0,20).map(x=>{const w=x.split(/\s+/);let a="";const n0=w[0].toLowerCase();
 if(/^\d+([.,]\d+)?$/.test(n0)||NUMW[n0]!=null){a=String(NUMW[n0]??n0);w.shift();const u=(w[0]||"").toLowerCase();if(UNW[u]&&w.length>1){a+=" "+UNW[u];w.shift()}if(a==="1"&&!/ /.test(a))a=""}return {n:cap(w.join(" ").slice(0,120)),a}}).filter(x=>x.n)}
-const MIC={on:false,rec:null};
+const MIC={on:false,rec:null,wd:0};
 function micBtn(){const b=document.getElementById("mic");if(b){b.classList.toggle("on",MIC.on);b.setAttribute("aria-pressed",MIC.on)}const n=document.getElementById("neu");if(n)n.placeholder=MIC.on?"Sprich jetzt …":"Etwas hinzufügen, z. B. Milch, Äpfel"}
-function micStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(MIC.on){try{MIC.rec&&MIC.rec.stop()}catch(e){}return}
+function micKill(){const o=MIC.rec;MIC.rec=null;clearTimeout(MIC.wd);if(o){o.onresult=o.onerror=o.onend=o.onstart=o.onaudiostart=null;try{o.abort()}catch(e){}}MIC.on=false}
+function micStart(retry){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(MIC.on&&MIC.rec){const o=MIC.rec;try{o.stop()}catch(e){}return}
 if(!SR){const n=document.getElementById("neu");if(n)n.focus();toast("Hier geht es über das Mikrofon der Tastatur. Mehrere Dinge mit Komma trennen.",4000);return}
-const r=new SR();r.lang="de-DE";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fin="";MIC.rec=r;
-r.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+" ";else it+=x[0].transcript}const n=document.getElementById("neu");if(n)n.value=(fin+it).trim()};
-r.onerror=e=>{MIC.on=false;micBtn();if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Kein Zugriff aufs Mikrofon. Alternativ das Mikrofon der Tastatur nutzen.",4000);else if(e.error==="no-speech")toast("Nichts gehört, bitte nochmal.");};
-r.onend=async()=>{MIC.on=false;micBtn();const n=document.getElementById("neu");const txt=(fin||(n&&n.value)||"").trim();if(n)n.value="";if(!txt)return;const its=speechItems(txt);if(!its.length)return;const now=Date.now();
+const had=!!MIC.rec;micKill();micBtn();
+const go=()=>{const r=new SR();r.lang="de-DE";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fin="",heard=false;MIC.rec=r;
+const stale=()=>MIC.rec!==r;
+r.onstart=()=>{if(stale())return;MIC.on=true;micBtn()};
+r.onresult=e=>{if(stale())return;heard=true;clearTimeout(MIC.wd);let it="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+" ";else it+=x[0].transcript}const n=document.getElementById("neu");if(n)n.value=(fin+it).trim()};
+r.onerror=e=>{if(stale())return;clearTimeout(MIC.wd);MIC.rec=null;MIC.on=false;micBtn();if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Kein Zugriff aufs Mikrofon. Alternativ das Mikrofon der Tastatur nutzen.",4000);else if(e.error==="no-speech")toast("Nichts gehört, bitte nochmal.");else if(e.error!=="aborted")toast("Diktieren hat gerade nicht geklappt, bitte nochmal tippen.")};
+r.onend=async()=>{if(stale())return;clearTimeout(MIC.wd);MIC.rec=null;MIC.on=false;micBtn();const n=document.getElementById("neu");const txt=(fin||(n&&n.value)||"").trim();if(n)n.value="";if(!txt){if(!heard&&!retry){micStart(true)}return}const its=speechItems(txt);if(!its.length)return;const now=Date.now();
 const res=await addItems(its.map((x,i)=>({n:x.n,a:x.a,r:null,gf:false,s:classify(x.n)||null,done:false,t:now+i})));if(res)toast("Dazu: "+its.map(x=>(x.a?x.a+" ":"")+x.n).join(", "),3500)};
-try{r.start();MIC.on=true;micBtn()}catch(e){MIC.on=false;micBtn()}}
+MIC.wd=setTimeout(()=>{if(stale()||heard)return;micKill();micBtn();toast("Es kam kein Ton an. Bitte nochmal aufs Mikrofon tippen.",4000)},9000);
+try{r.start();MIC.on=true;micBtn()}catch(e){micKill();micBtn();toast("Diktieren startet gerade nicht, bitte nochmal tippen.")}};
+if(had)setTimeout(go,350);else go()}
 const CFG=window.APP_CONFIG||{};
 let sb=null,HH=LS("rz-hh")||null,cloudDb=null;
 const gate=document.getElementById("gate");
