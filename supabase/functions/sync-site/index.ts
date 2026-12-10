@@ -98,7 +98,10 @@ Deno.serve(async (req) => {
       let title = h1 ? strip(h1) : dec(tt ?? meta(h, "og:title") ?? p);
       title = title.replace(/(\s*\|\s*Waschtls? Schmankerl)+\s*$/i, "").trim() || p;
       const desc = p1 && strip(p1).length > 20 ? strip(p1) : (meta(h, "description") ?? meta(h, "og:description"));
-      rows.push({ col: "seiten", id: p, data: { path: p, t: title.slice(0, 140), d: desc ? dec(desc).slice(0, 300) : null }, updated_at: new Date().toISOString() });
+      // Volltext für die Suche in der App: Hauptinhalt ohne Skripte, Navigation und Fußzeile
+      const body = (h.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? main).replace(/<(script|style|nav|footer|header|svg)[\s\S]*?<\/\1>/gi, " ");
+      const x = strip(body).slice(0, 20000);
+      rows.push({ col: "seiten", id: p, data: { path: p, t: title.slice(0, 140), d: desc ? dec(desc).slice(0, 300) : null, x }, updated_at: new Date().toISOString() });
     } catch { /* einzelne Seite überspringen */ }
   }
   if (rows.length) {
