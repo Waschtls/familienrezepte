@@ -1171,36 +1171,48 @@ async function pdfHero(r){const im=rimg(r);if(im){try{const res=await fetch(im,{
 const a=artUrl(r);if(a){try{return await pdfLoadImg(a)}catch(e){}}return null}
 async function pdfFonts(){try{await Promise.all(['700 40px "Libre Baskerville"','400 40px "Libre Baskerville"','400 28px Inter','600 28px Inter','700 28px Inter'].map(f=>document.fonts.load(f)))}catch(e){}}
 function pdfLines(r){const f=por(r)/r.base;return r.g.map(([h,its])=>({h,its:its.map(([a,u,n,g])=>({a:a==null?"":fmt(a*f,u),n,g}))}))}
-function pdfLayout(r,hero){const pages=[];let c,y,links=[];
+function pdfLayout(r,hero){const pages=[];let c,y;const LIM=PH-PFOOT;
 const mk=first=>{const cv=document.createElement("canvas");cv.width=PW;cv.height=PH;c=cv.getContext("2d");c.fillStyle="#ffffff";c.fillRect(0,0,PW,PH);c.textBaseline="alphabetic";
 if(first){c.fillStyle=PC.green;c.fillRect(0,0,PW,16);c.fillStyle=PC.gold;c.fillRect(0,16,PW,6);
 c.fillStyle=PC.green;c.font=PF(700,56,"d");pdfSpaced(c,"WASCHTL’S",PW/2,136,4,"c");c.fillStyle=PC.gold;pdfRR(c,PW/2-70,160,140,6,3);c.fill();c.fillStyle=PC.muted;c.font=PF(600,21,"b");pdfSpaced(c,"SCHMANKERL",PW/2,204,9,"c");y=268}
-else{c.fillStyle=PC.green;c.fillRect(0,0,PW,10);c.font=PF(700,26,"d");pdfSpaced(c,"WASCHTL’S SCHMANKERL",PM,90,2.5,"l");c.fillStyle=PC.gold;c.fillRect(PM,108,90,4);c.fillStyle=PC.muted;c.font=PF(400,22,"b");c.textAlign="right";c.fillText(r.t,PW-PM,90);y=176}
+else{c.fillStyle=PC.green;c.fillRect(0,0,PW,10);c.font=PF(700,26,"d");pdfSpaced(c,"WASCHTL’S SCHMANKERL",PM,90,2.5,"l");c.fillStyle=PC.gold;c.fillRect(PM,108,90,4);c.fillStyle=PC.muted;c.font=PF(400,22,"b");c.textAlign="right";let tt=r.t;while(tt.length>8&&c.measureText(tt).width>PW-2*PM-520)tt=tt.slice(0,-2);c.fillText(tt===r.t?tt:tt+"…",PW-PM,90);y=176}
 pages.push({cv,links:[]})};
-const ens=h=>{if(y+h>PH-PFOOT)mk(false)};
+const ens=h=>{if(y+h>LIM)mk(false)};
+const block=h=>{if(y+h>LIM&&y>230)mk(false)};
 mk(true);
-c.fillStyle=PC.accent;c.font=PF(700,22,"b");pdfSpaced(c,String(r.cat||"Rezept").toUpperCase(),PM,y,3,"l");y+=26;
-c.fillStyle=PC.ink;c.font=PF(700,66,"d");const tl=pdfWrap(c,r.t,PW-2*PM);tl.forEach((l,i)=>c.fillText(l,PM,y+62+i*78));y+=tl.length*78+14;
-const chips=[r.min+" Min",por(r)+" "+r.unit,r.freeze?"Einfrierbar":"Frisch essen","Brotzeitbox: "+(r.box||"nein")];c.font=PF(600,22,"b");let cx=PM;
-chips.forEach(t=>{const w=c.measureText(t).width+40;if(cx+w>PW-PM){cx=PM;y+=58}c.fillStyle=PC.panel;pdfRR(c,cx,y,w,46,23);c.fill();c.fillStyle=PC.green;c.textAlign="left";c.fillText(t,cx+20,y+31);cx+=w+12});y+=46+34;
-if(hero){const bw=PW-2*PM,bh=400;c.save();pdfRR(c,PM,y,bw,bh,28);c.clip();const s=Math.max(bw/hero.width,bh/hero.height);const dw=hero.width*s,dh=hero.height*s;c.drawImage(hero,PM+(bw-dw)/2,y+(bh-dh)/2,dw,dh);c.restore();y+=bh+40}
-if(r.lead){c.fillStyle=PC.muted;c.font=PF(400,28,"b");pdfWrap(c,r.lead,PW-2*PM).forEach(l=>{ens(44);c.fillStyle=PC.muted;c.font=PF(400,28,"b");c.textAlign="left";c.fillText(l,PM,y+30);y+=44});y+=22}
-const head=t=>{ens(100);c.fillStyle=PC.ink;c.font=PF(700,42,"d");c.textAlign="left";c.fillText(t,PM,y+40);c.fillStyle=PC.gold;c.fillRect(PM,y+58,64,5);y+=96};
-head("Zutaten");const cw=(PW-2*PM-40)/2;
-pdfLines(r).forEach(g=>{ens(120);c.fillStyle=PC.green;c.font=PF(700,21,"b");pdfSpaced(c,String(g.h||"").toUpperCase(),PM,y+22,2.5,"l");y+=48;
-for(let i=0;i<g.its.length;i+=2){const row=[g.its[i],g.its[i+1]].filter(Boolean);c.font=PF(400,27,"b");const ls=row.map(it=>{const am=it.a?it.a+" ":"";const aw=c.measureText(am).width;return{it,aw,l:pdfWrap(c,(am+it.n+(it.g?"  (Ähre prüfen)":"")).replace(/^/,""),cw-34)}});const h=Math.max(...ls.map(x=>x.l.length))*38+6;ens(h);
-ls.forEach((x,k)=>{const px=PM+k*(cw+40);c.fillStyle=PC.gold;c.beginPath();c.arc(px+9,y+18,6,0,7);c.fill();x.l.forEach((l,j)=>{c.textAlign="left";if(j===0&&x.it.a){c.fillStyle=PC.green;c.font=PF(700,27,"b");c.fillText(x.it.a,px+34,y+28);const rest=l.slice(x.it.a.length).trimStart();c.fillStyle=PC.ink;c.font=PF(400,27,"b");c.fillText(rest,px+34+x.aw,y+28)}else{c.fillStyle=PC.ink;c.font=PF(400,27,"b");c.fillText(l,px+34,y+28+j*38)}})});y+=h}
-y+=18});
-y+=14;head("Zubereitung");
-r.s.forEach((t,i)=>{c.font=PF(400,28,"b");const ls=pdfWrap(c,t,PW-2*PM-84);const h=Math.max(ls.length*42,56)+26;ens(h);c.fillStyle=PC.green;c.beginPath();c.arc(PM+27,y+27,27,0,7);c.fill();c.fillStyle="#ffffff";c.font=PF(700,28,"b");c.textAlign="center";c.fillText(String(i+1),PM+27,y+37);c.textAlign="left";c.fillStyle=PC.ink;c.font=PF(400,28,"b");ls.forEach((l,j)=>c.fillText(l,PM+84,y+36+j*42));y+=h});
-y+=10;
-const box=(title,items,bg,bar)=>{c.font=PF(400,26,"b");const ls=items.map(x=>pdfWrap(c,x,PW-2*PM-100));const h=ls.reduce((s,l)=>s+l.length*38+10,0)+84;ens(h);c.fillStyle=bg;pdfRR(c,PM,y,PW-2*PM,h,22);c.fill();c.fillStyle=bar;c.fillRect(PM,y+18,8,h-36);c.fillStyle=PC.ink;c.font=PF(700,30,"d");c.textAlign="left";c.fillText(title,PM+44,y+54);let yy=y+88;ls.forEach(l=>{c.fillStyle=bar;c.beginPath();c.arc(PM+54,yy+13,5,0,7);c.fill();c.fillStyle=PC.ink;c.font=PF(400,26,"b");l.forEach((t,j)=>c.fillText(t,PM+76,yy+22+j*38));yy+=l.length*38+10});y+=h+26};
-if(r.c&&r.c.length)box("Zöliakie-Check",r.c,"#e9f1ec",PC.green);
-if(r.p&&r.p.length)box("Vorbereiten und Aufbewahren",r.p,"#fbf3dc","#c99a2e");
-const ws=/^https:/.test(r.site||"")?r.site:null;
+/* Messen: Titel, Chips, Zutaten, Schritte, Kästen */
+c.font=PF(700,66,"d");const tl=pdfWrap(c,r.t,PW-2*PM);
+const chips=[r.min+" Min",por(r)+" "+r.unit,r.freeze?"Einfrierbar":"Frisch essen","Brotzeitbox: "+(r.box||"nein")];c.font=PF(600,22,"b");let cx=PM,crow=0;const cpos=chips.map(t=>{const w=c.measureText(t).width+40;if(cx+w>PW-PM){cx=PM;crow++}const o={t,w,x:cx,row:crow};cx+=w+12;return o});
+c.font=PF(400,28,"b");const ll=r.lead?pdfWrap(c,r.lead,PW-2*PM):[];
+/*Quelle*/
+c.font=PF(400,22,"b");const ws0=1;const ws=/^https:/.test(r.site||"")?r.site:null;
 const src=(r.src?"Quelle: "+(r.srcn||(()=>{try{return new URL(r.src).hostname}catch(e){return r.src}})()):"Quelle: "+(r.srcn||"eigenes Rezept"))+(r.id.startsWith("ws-")?"":r.imported?". Per KI importiert, bitte Zutaten und Hinweise auf Gluten gegenlesen.":", auf Gluten geprüft.");
-c.font=PF(400,22,"b");const sl=pdfWrap(c,src,PW-2*PM);ens(sl.length*34+(ws?44:0)+10);sl.forEach((l,j)=>{c.fillStyle=PC.muted;c.textAlign="left";c.fillText(l,PM,y+24+j*34)});y+=sl.length*34;
-if(ws){c.fillStyle=PC.accent;c.font=PF(600,22,"b");c.fillText(ws.replace(/^https:\/\/(www\.)?/,""),PM,y+34);const w=c.measureText(ws.replace(/^https:\/\/(www\.)?/,"")).width;pages[pages.length-1].links.push([PM,y+8,w,34,ws])}
+c.font=PF(400,22,"b");const sl0=pdfWrap(c,src,PW-2*PM);const srcH=sl0.length*34+(ws?44:0)+10;
+const introH=26+tl.length*78+14+crow*58+46+34+ll.length*44+(ll.length?22:0)+sl0.length*34+(ws?44:0)+10;
+const cw=(PW-2*PM-40)/2;
+const groups=pdfLines(r).map(g=>{const rows=[];for(let i=0;i<g.its.length;i+=2){const row=[g.its[i],g.its[i+1]].filter(Boolean);const ls=row.map(it=>{const am=it.a?it.a+" ":"";c.font=PF(700,25,"b");const aw=it.a?c.measureText(am).width:0;c.font=PF(400,25,"b");const l=pdfWrap(c,am+it.n+(it.g?"  (Ähre prüfen)":""),cw-44);return{it,aw,l}});rows.push({ls,h:Math.max(...ls.map(x=>x.l.length))*35+6})}return{h:g.h,rows,H:44+rows.reduce((s,x)=>s+x.h,0)+14}});
+const ZH=96+groups.reduce((s,g)=>s+g.H,0)+14;
+c.font=PF(400,26,"b");const steps=r.s.map(t=>{const ls=pdfWrap(c,t,PW-2*PM-84);return{ls,h:Math.max(ls.length*38,52)+22}});const SH=96+steps.reduce((s,x)=>s+x.h,0)+10;
+const heroH=hero?([400,340,290,240,200].find(h=>268+introH+h+40+ZH<=LIM)||400):0;
+/* Zeichnen */
+c.fillStyle=PC.accent;c.font=PF(700,22,"b");pdfSpaced(c,String(r.cat||"Rezept").toUpperCase(),PM,y,3,"l");y+=26;
+c.fillStyle=PC.ink;c.font=PF(700,66,"d");tl.forEach((l,i)=>c.fillText(l,PM,y+62+i*78));y+=tl.length*78+14;
+c.font=PF(600,22,"b");cpos.forEach(o=>{const yy=y+o.row*58;c.fillStyle=PC.panel;pdfRR(c,o.x,yy,o.w,46,23);c.fill();c.fillStyle=PC.green;c.textAlign="left";c.fillText(o.t,o.x+20,yy+31)});y+=crow*58+46+34;
+if(hero){const bw=PW-2*PM,bh=heroH;c.save();pdfRR(c,PM,y,bw,bh,28);c.clip();const s=Math.max(bw/hero.width,bh/hero.height);const dw=hero.width*s,dh=hero.height*s;c.drawImage(hero,PM+(bw-dw)/2,y+(bh-dh)/2,dw,dh);c.restore();y+=bh+40}
+ll.forEach(l=>{c.fillStyle=PC.muted;c.font=PF(400,28,"b");c.textAlign="left";c.fillText(l,PM,y+30);y+=44});if(ll.length)y+=22;
+c.font=PF(400,22,"b");sl0.forEach((l,j)=>{c.fillStyle=PC.muted;c.textAlign="left";c.fillText(l,PM,y+24+j*34)});y+=sl0.length*34;
+if(ws){const wt=ws.replace(/^https:\/\/(www\.)?/,"");c.fillStyle=PC.accent;c.font=PF(600,22,"b");c.fillText(wt,PM,y+34);pages[0].links.push([PM,y+8,c.measureText(wt).width,34,ws]);y+=44}y+=10;
+const head=t=>{c.fillStyle=PC.ink;c.font=PF(700,42,"d");c.textAlign="left";c.fillText(t,PM,y+40);c.fillStyle=PC.gold;c.fillRect(PM,y+58,64,5);y+=96};
+block(ZH);head("Zutaten");
+groups.forEach(g=>{ens(44+g.rows[0].h);c.fillStyle=PC.green;c.font=PF(700,21,"b");pdfSpaced(c,String(g.h||"").toUpperCase(),PM,y+22,2.5,"l");y+=44;
+g.rows.forEach(row=>{ens(row.h);row.ls.forEach((x,k)=>{const px=PM+k*(cw+40);c.fillStyle=PC.gold;c.beginPath();c.arc(px+9,y+16,6,0,7);c.fill();x.l.forEach((l,j)=>{c.textAlign="left";if(j===0&&x.it.a){c.fillStyle=PC.green;c.font=PF(700,25,"b");c.fillText(x.it.a,px+34,y+26);c.fillStyle=PC.ink;c.font=PF(400,25,"b");c.fillText(l.slice(x.it.a.length).trimStart(),px+34+x.aw,y+26)}else{c.fillStyle=PC.ink;c.font=PF(400,25,"b");c.fillText(l,px+34,y+26+j*35)}})});y+=row.h});y+=14});
+y+=14;block(SH);head("Zubereitung");
+steps.forEach((s,i)=>{ens(s.h);c.fillStyle=PC.green;c.beginPath();c.arc(PM+27,y+27,27,0,7);c.fill();c.fillStyle="#ffffff";c.font=PF(700,28,"b");c.textAlign="center";c.fillText(String(i+1),PM+27,y+37);c.textAlign="left";c.fillStyle=PC.ink;c.font=PF(400,26,"b");s.ls.forEach((l,j)=>c.fillText(l,PM+84,y+34+j*38));y+=s.h});
+y+=10;
+
+const box=(title,items,bg,bar,ex)=>{c.font=PF(400,24,"b");const ls=items.map(x=>pdfWrap(c,x,PW-2*PM-100));const h=ls.reduce((s,l)=>s+l.length*34+8,0)+84;ens(h+(ex||0));c.fillStyle=bg;pdfRR(c,PM,y,PW-2*PM,h,22);c.fill();c.fillStyle=bar;c.fillRect(PM,y+18,8,h-36);c.fillStyle=PC.ink;c.font=PF(700,30,"d");c.textAlign="left";c.fillText(title,PM+44,y+54);let yy=y+88;ls.forEach(l=>{c.fillStyle=bar;c.beginPath();c.arc(PM+54,yy+13,5,0,7);c.fill();c.fillStyle=PC.ink;c.font=PF(400,24,"b");l.forEach((t,j)=>c.fillText(t,PM+76,yy+20+j*34));yy+=l.length*34+8});y+=h+26};
+const hasP=r.p&&r.p.length;if(r.c&&r.c.length)box("Zöliakie-Check",r.c,"#e9f1ec",PC.green,0);
+if(hasP)box("Vorbereiten und Aufbewahren",r.p,"#fbf3dc","#c99a2e");
 const n=pages.length;pages.forEach((p,i)=>{const k=p.cv.getContext("2d");k.fillStyle=PC.line;k.fillRect(PM,PH-112,PW-2*PM,2);k.fillStyle=PC.accent;k.font=PF(600,22,"b");k.textAlign="left";k.fillText("waschtls-schmankerl.de",PM,PH-64);p.links.push([PM,PH-92,k.measureText("waschtls-schmankerl.de").width,40,"https://www.waschtls-schmankerl.de"]);k.fillStyle=PC.muted;k.font=PF(400,22,"b");k.textAlign="right";k.fillText("Glutenfrei kochen für die Familie  ·  Seite "+(i+1)+" von "+n,PW-PM,PH-64)});
 return pages}
 function pdfBuild(pages,title){const enc=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
