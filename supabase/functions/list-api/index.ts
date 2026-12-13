@@ -27,8 +27,9 @@ export function fixItem(x: any): Item {
   return cleanItem({ ...x, d: old ? "" : x?.d, done: old ? x.d : x?.done }, String(x?.id || ""), num(x?.t, Date.now()));
 }
 
-export function applyOps(items: any[], ops: any[], name: string): { items: Item[]; name: string } {
+export function applyOps(items: any[], ops: any[], name: string, people: string[] = []): { items: Item[]; name: string; people: string[] } {
   let list: Item[] = items.map(fixItem);
+  people = people.map((x) => txt(x, 30)).filter(Boolean);
   for (const op of ops.slice(0, MAX_OPS)) {
     if (!op || typeof op !== "object") continue;
     if (op.o === "add") {
@@ -62,16 +63,20 @@ export function applyOps(items: any[], ops: any[], name: string): { items: Item[
       if (n) list = list.map((x) => x.id === op.id ? { ...x, n, a: txt(op.a, 60) } : x);
     } else if (op.o === "clear") {
       list = list.filter((x) => !x.done);
+    } else if (op.o === "people") {
+      const a = txt(op.add, 30), d = txt(op.del, 30);
+      if (a && !people.includes(a) && people.length < 30) people = [...people, a];
+      if (d) people = people.filter((x) => x !== d);
     } else if (op.o === "rename") {
       const n = txt(op.name, 50);
       if (n) name = n;
     }
   }
-  return { items: list, name };
+  return { items: list, name, people };
 }
 
 const token16 = () => { const b = crypto.getRandomValues(new Uint8Array(18)); let s = ""; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
-const out = (r: any) => ({ token: r.token, name: r.name, items: (r.items || []).map(fixItem), v: r.v });
+const out = (r: any) => ({ token: r.token, name: r.name, items: (r.items || []).map(fixItem), people: (Array.isArray(r.people) ? r.people : []).map((x: unknown) => txt(x, 30)).filter(Boolean), v: r.v });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -112,8 +117,8 @@ Deno.serve(async (req) => {
       for (let i = 0; i < 5; i++) {
         const { data } = await db.from("shared_lists").select().eq("token", b.token).maybeSingle();
         if (!data) return J({ error: "nicht_gefunden" }, 404);
-        const r = applyOps(data.items as Item[], ops, data.name);
-        const { data: up } = await db.from("shared_lists").update({ items: r.items, name: r.name, v: data.v + 1, updated_at: new Date().toISOString() }).eq("token", b.token).eq("v", data.v).select().maybeSingle();
+        const r = applyOps(data.items as Item[], ops, data.name, Array.isArray(data.people) ? data.people : []);
+        const { data: up } = await db.from("shared_lists").update({ items: r.items, name: r.name, people: r.people, v: data.v + 1, updated_at: new Date().toISOString() }).eq("token", b.token).eq("v", data.v).select().maybeSingle();
         if (up) return J(out(up));
       }
       return J({ error: "konflikt" }, 409);
