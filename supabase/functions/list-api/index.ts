@@ -6,30 +6,61 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
-const MAX_ITEMS = 300, MAX_OPS = 40, MAX_LISTS_PER_USER = 25, MAX_BODY = 30000;
+const MAX_ITEMS = 400, MAX_OPS = 120, MAX_LISTS_PER_USER = 25, MAX_BODY = 90000;
 
 const txt = (v: unknown, max: number) => String(v ?? "").replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 const okId = (v: unknown) => typeof v === "string" && /^[a-z0-9]{1,24}$/.test(v);
 const okToken = (v: unknown) => typeof v === "string" && /^[A-Za-z0-9_-]{20,40}$/.test(v);
-type Item = { id: string; n: string; a: string; d: boolean; t: number };
+const okStore = (v: unknown) => typeof v === "string" && /^[a-z]{2,12}$/.test(v);
+const PRS = ["dringend", "angebot", "passt"];
+const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+// Gleiches Format wie die Einkaufsliste der App: n Name, a Menge, s Laden, r Rezept, gf Ähre prüfen,
+// p Wichtigkeit, d Beschreibung, done erledigt, t angelegt, dt abgehakt.
+type Item = { id: string; n: string; a: string; s: string | null; r: string | null; gf: boolean; p: string; d: string; done: boolean; t: number; dt: number };
 
-export function applyOps(items: Item[], ops: any[], name: string): { items: Item[]; name: string } {
-  let list = items.slice();
+export function cleanItem(x: any, id: string, now = Date.now()): Item {
+  return { id, n: txt(x?.n, 120), a: txt(x?.a, 60), s: okStore(x?.s) ? x.s : null, r: x?.r ? txt(x.r, 80) : null, gf: !!x?.gf, p: PRS.includes(x?.p) ? x.p : "", d: typeof x?.d === "string" ? txt(x.d, 200) : "", done: !!x?.done, t: num(x?.t, now), dt: num(x?.dt, 0) };
+}
+// Aeltere Eintraege hatten d als "erledigt" (boolean): auf das neue Format heben.
+export function fixItem(x: any): Item {
+  const old = typeof x?.d === "boolean";
+  return cleanItem({ ...x, d: old ? "" : x?.d, done: old ? x.d : x?.done }, String(x?.id || ""), num(x?.t, Date.now()));
+}
+
+export function applyOps(items: any[], ops: any[], name: string): { items: Item[]; name: string } {
+  let list: Item[] = items.map(fixItem);
   for (const op of ops.slice(0, MAX_OPS)) {
     if (!op || typeof op !== "object") continue;
     if (op.o === "add") {
-      const n = txt(op.n, 60);
-      if (!n || !okId(op.id) || list.length >= MAX_ITEMS || list.some((x) => x.id === op.id)) continue;
-      list.push({ id: op.id, n, a: txt(op.a, 20), d: false, t: Date.now() });
+      const f = op.f && typeof op.f === "object" ? op.f : { n: op.n, a: op.a };
+      const it = cleanItem(f, op.id);
+      if (!it.n || !okId(op.id) || list.length >= MAX_ITEMS || list.some((x) => x.id === op.id)) continue;
+      list.push(it);
+    } else if (op.o === "upd") {
+      const f = op.f && typeof op.f === "object" ? op.f : {};
+      list = list.map((x) => {
+        if (x.id !== op.id) return x;
+        const y = { ...x };
+        if ("n" in f) { const n = txt(f.n, 120); if (n) y.n = n; }
+        if ("a" in f) y.a = txt(f.a, 60);
+        if ("d" in f && typeof f.d === "string") y.d = txt(f.d, 200);
+        if ("p" in f) y.p = PRS.includes(f.p) ? f.p : "";
+        if ("s" in f && okStore(f.s)) y.s = f.s;
+        if ("r" in f) y.r = f.r ? txt(f.r, 80) : null;
+        if ("gf" in f) y.gf = !!f.gf;
+        if ("done" in f) y.done = !!f.done;
+        if ("dt" in f) y.dt = num(f.dt, 0);
+        return y;
+      });
     } else if (op.o === "done") {
-      list = list.map((x) => x.id === op.id ? { ...x, d: !!op.d } : x);
+      list = list.map((x) => x.id === op.id ? { ...x, done: !!op.d, dt: op.d ? Date.now() : 0 } : x);
     } else if (op.o === "del") {
       list = list.filter((x) => x.id !== op.id);
     } else if (op.o === "edit") {
-      const n = txt(op.n, 60);
-      if (n) list = list.map((x) => x.id === op.id ? { ...x, n, a: txt(op.a, 20) } : x);
+      const n = txt(op.n, 120);
+      if (n) list = list.map((x) => x.id === op.id ? { ...x, n, a: txt(op.a, 60) } : x);
     } else if (op.o === "clear") {
-      list = list.filter((x) => !x.d);
+      list = list.filter((x) => !x.done);
     } else if (op.o === "rename") {
       const n = txt(op.name, 50);
       if (n) name = n;
@@ -37,8 +68,9 @@ export function applyOps(items: Item[], ops: any[], name: string): { items: Item
   }
   return { items: list, name };
 }
+
 const token16 = () => { const b = crypto.getRandomValues(new Uint8Array(18)); let s = ""; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
-const out = (r: any) => ({ token: r.token, name: r.name, items: r.items, v: r.v });
+const out = (r: any) => ({ token: r.token, name: r.name, items: (r.items || []).map(fixItem), v: r.v });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -63,7 +95,7 @@ Deno.serve(async (req) => {
       const { count } = await db.from("shared_lists").select("id", { count: "exact", head: true }).eq("created_by", uid);
       if ((count || 0) >= MAX_LISTS_PER_USER) return J({ error: "zu_viele_listen" }, 429);
       const name = txt(b.name, 50) || "Neue Liste";
-      const seed = (Array.isArray(b.items) ? b.items : []).slice(0, MAX_ITEMS).map((x: any, i: number) => ({ id: ("s" + i.toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 24), n: txt(x?.n, 60), a: txt(x?.a, 20), d: false, t: Date.now() + i })).filter((x: Item) => x.n);
+      const seed = (Array.isArray(b.items) ? b.items : []).slice(0, MAX_ITEMS).map((x: any, i: number) => cleanItem({ ...x, done: false, dt: 0 }, ("s" + i.toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 24), Date.now() + i)).filter((x: Item) => x.n);
       const { data, error } = await db.from("shared_lists").insert({ token: token16(), name, items: seed, created_by: uid }).select().single();
       if (error) throw error;
       return J(out(data));
