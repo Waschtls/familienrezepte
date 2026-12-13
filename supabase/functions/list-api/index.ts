@@ -15,11 +15,11 @@ const okStore = (v: unknown) => typeof v === "string" && /^[a-z]{2,12}$/.test(v)
 const PRS = ["dringend", "angebot", "passt"];
 const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
 // Gleiches Format wie die Einkaufsliste der App: n Name, a Menge, s Laden, r Rezept, gf Ähre prüfen,
-// p Wichtigkeit, d Beschreibung, done erledigt, t angelegt, dt abgehakt.
-type Item = { id: string; n: string; a: string; s: string | null; r: string | null; gf: boolean; p: string; d: string; done: boolean; t: number; dt: number };
+// p Wichtigkeit, d Beschreibung, w wer es besorgt (Vorname, frei), done erledigt, t angelegt, dt abgehakt.
+type Item = { id: string; n: string; a: string; s: string | null; r: string | null; gf: boolean; p: string; d: string; w: string; done: boolean; t: number; dt: number };
 
 export function cleanItem(x: any, id: string, now = Date.now()): Item {
-  return { id, n: txt(x?.n, 120), a: txt(x?.a, 60), s: okStore(x?.s) ? x.s : null, r: x?.r ? txt(x.r, 80) : null, gf: !!x?.gf, p: PRS.includes(x?.p) ? x.p : "", d: typeof x?.d === "string" ? txt(x.d, 200) : "", done: !!x?.done, t: num(x?.t, now), dt: num(x?.dt, 0) };
+  return { id, n: txt(x?.n, 120), a: txt(x?.a, 60), s: okStore(x?.s) ? x.s : null, r: x?.r ? txt(x.r, 80) : null, gf: !!x?.gf, p: PRS.includes(x?.p) ? x.p : "", d: typeof x?.d === "string" ? txt(x.d, 200) : "", w: typeof x?.w === "string" ? txt(x.w, 30) : "", done: !!x?.done, t: num(x?.t, now), dt: num(x?.dt, 0) };
 }
 // Aeltere Eintraege hatten d als "erledigt" (boolean): auf das neue Format heben.
 export function fixItem(x: any): Item {
@@ -44,6 +44,7 @@ export function applyOps(items: any[], ops: any[], name: string): { items: Item[
         if ("n" in f) { const n = txt(f.n, 120); if (n) y.n = n; }
         if ("a" in f) y.a = txt(f.a, 60);
         if ("d" in f && typeof f.d === "string") y.d = txt(f.d, 200);
+        if ("w" in f) y.w = typeof f.w === "string" ? txt(f.w, 30) : "";
         if ("p" in f) y.p = PRS.includes(f.p) ? f.p : "";
         if ("s" in f && okStore(f.s)) y.s = f.s;
         if ("r" in f) y.r = f.r ? txt(f.r, 80) : null;
