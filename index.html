@@ -2112,10 +2112,16 @@ sh.innerHTML=`<div class="sh-bg" data-close></div><div class="sh-in" role="dialo
 <div class="sugrow">${o.att.map(x=>`<button type="button" class="chip" data-attr="${esc(x)}" aria-pressed="${has(x)}">${esc(x)}</button>`).join("")}</div>
 <label class="lab">Wichtigkeit</label><div class="sugrow">${Object.entries(PR).map(([k,v])=>`<button type="button" class="chip" data-pr="${k}" aria-pressed="${ed.p===k}">${v}</button>`).join("")}</div>
 <label class="lab" for="ed-s">Laden</label><select id="ed-s" class="fi">${ed.s?"":`<option value="" selected disabled>Laden wählen</option>`}${STORES.map(x=>`<option value="${x.k}" ${x.k===ed.s?"selected":""}>${x.n}</option>`).join("")}</select>
-<p style="margin-top:18px"><button type="button" class="x" data-del>Eintrag löschen</button></p></div>`}
+${mvHtml()}<p style="margin-top:18px"><button type="button" class="x" data-del>Eintrag löschen</button></p></div>`}
+function mvDests(){if(!(sb&&HH))return [];const d=[];if(CUR)d.push(["main","Einkaufsliste"]);LISTEN.forEach(x=>{if(!(CUR&&CUR.token===x.token))d.push([x.token,x.name])});return d}
+function mvHtml(){const d=mvDests();if(!d.length)return "";return `<label class="lab">In eine andere Liste verschieben</label><div class="sugrow">${d.map(([k,n])=>`<button type="button" class="chip" data-mv="${esc(k)}">${esc(n)}</button>`).join("")}</div>`}
+async function moveItem(e,dest){const d=mvDests().find(x=>x[0]===dest);if(!d)return;const o={n:(e.n.trim()||"Eintrag").slice(0,120),a:e.a.trim().slice(0,60),d:e.d.trim().slice(0,200),p:e.p||"",s:okS(e.s)?e.s:null,r:null,gf:false,done:false};const src=items.find(x=>x.id===e.id);if(src){o.r=src.r||null;o.gf=!!src.gf;if(!o.s)o.s=storeOf(src)||null}
+try{if(dest==="main"){const nd=Object.assign({},o,{t:Date.now()});if(dbc)await dbc.doc(nid()).set(nd);else{MAINI.push(Object.assign({id:nid()},nd));SS("rz-list",MAINI)}}else await lApi({act:"ops",token:dest,ops:[{o:"add",id:nid(),f:o}]})}catch(x){toast("Konnte nicht verschoben werden, der Artikel bleibt hier");return}
+MIC.last=MIC.last.filter(x=>x!==e.id);await delItems([e.id]);toast(o.n+" ist jetzt in „"+d[1]+"“")}
 async function closeEd(save){if(!ed)return;syncEd();const e=ed;ed=null;sh.hidden=true;sh.innerHTML="";document.body.style.overflow="";
 if(!save)return;const patch={n:(e.n.trim()||"Eintrag").slice(0,120),a:e.a.trim().slice(0,60),d:e.d.trim().slice(0,200),p:e.p};if(okS(e.s)){patch.s=e.s;if(e.s!==e.orig)learn(patch.n,e.s)}await updItem(e.id,patch)}
 sh.addEventListener("click",e=>{const t=e.target;if(!ed)return;
+const mv=t.closest("[data-mv]");if(mv){syncEd();const x=ed;ed=null;sh.hidden=true;sh.innerHTML="";document.body.style.overflow="";moveItem(x,mv.dataset.mv);return}
 if(t.closest("[data-close]")){closeEd(true);return}
 if(t.closest("[data-del]")){const id=ed.id;ed=null;sh.hidden=true;sh.innerHTML="";document.body.style.overflow="";delItems([id]);return}
 const am=t.closest("[data-amt]");if(am){syncEd();ed.a=ed.a===am.dataset.amt?"":am.dataset.amt;renderEd();return}
